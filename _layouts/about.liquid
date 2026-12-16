@@ -9,6 +9,22 @@ layout: default
       <p class="bio">{{ page.bio | escape }}</p>
       <section class="contact" aria-label="{{ page.t.contact }}">
         <a href="mailto:{{ page.profile.email | escape }}" title="{{ page.t.contact }}">{% include icon.liquid name="mail" %}{{ page.profile.email | escape }}</a>
+        {% capture socials -%}
+          {% for account in site.data.social %}
+            {% assign platform = account[0] %}
+            {% assign url = account[1] | default: '' | strip %}
+            {% assign scheme = url | slice: 0, 8 %}
+            {% assign label = page.t[platform] %}
+            {% if scheme == 'https://' and label %}
+              <a class="social-link" href="{{ url | escape }}" aria-label="{{ label | escape }}" target="_blank" rel="me noopener noreferrer">
+                {% include icon.liquid name=platform %}
+                <span class="social-tooltip" aria-hidden="true">{{ label | escape }}</span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        {%- endcapture %}
+        {% assign socials = socials | strip %}
+        {% if socials != '' %}<span class="social-links">{{ socials }}</span>{% endif %}
       </section>
     </div>
     <div class="portrait">

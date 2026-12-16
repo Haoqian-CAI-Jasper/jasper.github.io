@@ -64,7 +64,18 @@ async function run(name, url) {
       await expect(loc('html')).toHaveAttribute('data-theme','dark');
       await expect(loc('h1')).toHaveText('Haoqian Cai (Jasper)');
       assert.ok(await loc('.portrait img').evaluate(img => img.naturalWidth > 0));
-      await expect(loc('.contact a')).toHaveAttribute('href','mailto:caihaoqian1112@gmail.com');
+      await expect(loc('.contact a[href^="mailto:"]')).toHaveAttribute('href','mailto:caihaoqian1112@gmail.com');
+      const socialHosts = new Set(['www.youtube.com', 'space.bilibili.com', 'www.instagram.com', 'www.xiaohongshu.com', 'x.com']);
+      for (const link of await loc('.contact .social-link').all()) {
+        const target = new URL(await link.getAttribute('href'));
+        assert.equal(target.protocol, 'https:');
+        assert.ok(socialHosts.delete(target.hostname), 'Unexpected or duplicate social link');
+        assert.ok(target.pathname.length > 1);
+        await expect(link).toHaveAccessibleName(/.+/);
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveAttribute('rel', /noopener/);
+        await expect(link.locator('svg > *').first()).toBeAttached();
+      }
       await audit();
       await key('Tab');
       await expect(loc('.skip')).toBeFocused();
