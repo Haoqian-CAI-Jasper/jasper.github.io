@@ -10,9 +10,9 @@ level: [Undergraduate, 本科, 本科]
 enrolled: "2025-09"
 # {major} 和 {university} 来自上方的同名字段。
 bio:
-  - "I’m an undergraduate student majoring in {major} at the {university} (SUSTech)."
-  - "我就读于{university}{department}，是{major}专业的本科生。"
-  - "我就讀於{university}{department}，是{major}專業的本科生。"
+  - "I am currently an undergraduate majoring in Mathematics and Applied Mathematics at Southern University of Science and Technology (SUSTech), with a particular interest in computational mathematics. Based in Shenzhen, I enjoy travelling in my spare time and occasionally writing essays and personal reflections in quieter moments. This is my personal space, dedicated to documenting my academic journey, sharing my thoughts, and preserving fragments of everyday life."
+  - "南方科技大学数学与应用数学专业本科在读，目前主要关注计算数学方向。现居深圳，闲暇时喜欢旅行，也会在安静下来时写些随笔与散文。这里是我的个人空间，以记录学习、分享思考为主，同时也会收藏生活中的片段。"
+  - "南方科技大學數學與應用數學專業本科在讀，目前主要關注計算數學方向。現居深圳，閒暇時喜歡旅行，也會在安靜下來時寫些隨筆與散文。這裡是我的個人空間，以記錄學習、分享思考為主，同時也會收藏生活中的片段。"
 interests: []
 # 可选的个人栏目横幅。请使用 /assets/photos/ 中已去除元数据的文件，并补上三语说明。
 personal_cover:
