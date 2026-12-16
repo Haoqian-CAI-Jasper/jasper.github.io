@@ -1,6 +1,6 @@
 # 三语字段依次是英文、简体中文、繁体中文。可选字段可留空。
 name: ["Haoqian Cai (Jasper)", "蔡浩谦（Jasper）", "蔡浩謙（Jasper）"]
-brand: Jasper
+brand: Jasper's Personal Website
 email: caihaoqian1112@gmail.com
 portrait: /assets/img/portrait.webp
 university: ["Southern University of Science and Technology", "南方科技大学", "南方科技大學"]
