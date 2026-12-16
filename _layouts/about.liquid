@@ -33,17 +33,48 @@ layout: default
   </section>
   <div class="profile-rows">
     <section class="profile-row">
-      <h2>{% include icon.liquid name="education" %}{{ page.t.education }}</h2>
-      <div class="degree">
-        <h3>{{ page.profile.university | escape }}</h3>
-        <p>{{ page.profile.department | escape }}</p>
-        <p>{{ page.profile.major | escape }} <span class="middle-dot">·</span> {{ page.profile.level | escape }}</p>
-        <span class="dates">
-          {% include icon.liquid name="calendar" %}
-          {% assign start = page.profile.enrolled | append: '-01' %}
-          {% if page.lang == 'en' %}{{ start | date: '%b %Y' }}{% else %}{{ start | date: '%Y年%-m月' }}{% endif %} – {{ page.t.present }}
-        </span>
-      </div>
+      <h2 id="education">{% include icon.liquid name="education" %}{{ page.t.education }}</h2>
+      {% if site.data.education.size > 0 %}
+        <div class="education-list" role="region" aria-labelledby="education" tabindex="0">
+          <table aria-labelledby="education">
+            <tbody>
+              {% assign columns = 'program,status' | split: ',' %}
+              {% for degree in site.data.education %}
+                {% assign school = degree.school | local: page.lang | replace: '{university}', page.profile.university %}
+                {% assign short_school = degree.short_school | local: page.lang %}
+                {% assign start = degree.start | replace: '{enrolled}', page.profile.enrolled %}
+                <tr class="degree">
+                  <th scope="row">
+                    {%- if short_school and short_school != '' -%}
+                      <abbr title="{{ school | escape }}">{{ short_school | escape }}</abbr>
+                    {%- else -%}{{ school | escape }}{%- endif -%}
+                  </th>
+                  {% for column in columns %}
+                    {% assign short_key = 'short_' | append: column %}
+                    {% assign full = degree[column] | local: page.lang | replace: '{major}', page.profile.major %}
+                    {% assign short = degree[short_key] | local: page.lang %}
+                    <td class="degree-{{ column }}">
+                      {%- if short and short != '' -%}
+                        <span class="degree-long">{{ full | escape }}</span><abbr data-no-index class="degree-short" title="{{ full | escape }}">{{ short | escape }}</abbr>
+                      {%- else -%}{{ full | escape }}{%- endif -%}
+                    </td>
+                  {% endfor %}
+                  <td class="dates">
+                    <span class="date-range">
+                      {% include icon.liquid name="calendar" %}
+                      {% include education-month.liquid month=start %}
+                      <span>–</span>
+                      {% if degree.end and degree.end != '' %}
+                        {% include education-month.liquid month=degree.end %}
+                      {% else %}{{ page.t.present }}{% endif %}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}<p>{{ page.t.soon }}</p>{% endif %}
     </section>
     <section class="profile-row">
       <h2>{% include icon.liquid name="book" %}{{ page.t.interests }}</h2>

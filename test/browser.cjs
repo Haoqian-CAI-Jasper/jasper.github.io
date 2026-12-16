@@ -65,7 +65,7 @@ async function run(name, url) {
       await expect(loc('h1')).toHaveText('Haoqian Cai (Jasper)');
       assert.ok(await loc('.portrait img').evaluate(img => img.naturalWidth > 0));
       await expect(loc('.contact a[href^="mailto:"]')).toHaveAttribute('href','mailto:caihaoqian1112@gmail.com');
-      const socialHosts = new Set(['www.youtube.com', 'space.bilibili.com', 'www.instagram.com', 'www.xiaohongshu.com', 'x.com', 'www.facebook.com']);
+      const socialHosts = new Set(['www.youtube.com', 'space.bilibili.com', 'www.xiaohongshu.com', 'www.zhihu.com', 'x.com', 'www.instagram.com', 'www.facebook.com']);
       for (const link of await loc('.contact .social-link').all()) {
         const target = new URL(await link.getAttribute('href'));
         assert.equal(target.protocol, 'https:');

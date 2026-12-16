@@ -1,7 +1,7 @@
 <a class="skip" href="#main">{{ page.t.skip }}</a>
 <header class="mast">
   <div class="mast-in flex items-center">
-    <a class="brand flex items-center" href="{{ page.links.home | relative_url }}{% if page.lang == 'en' %}?lang=en{% endif %}">{% include icon.liquid name="flower" %}{{ page.profile.brand | escape }}</a>
+    <a class="brand flex items-center" href="{{ page.links.home | relative_url }}{% if page.lang == 'en' %}?lang=en{% endif %}">{{ page.profile.brand | escape }}</a>
     <nav id="primary" aria-label="{{ page.t.menu }}">
       {% for key in site.data.top %}
         {% assign children = site.data.navigation[key].children %}

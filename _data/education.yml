@@ -1,0 +1,17 @@
+# 每条记录显示一行，按文件顺序从上往下排。三语顺序为英文、简体、繁体。
+# 花括号引用 profile.yml 中的资料。第一行毕业后可直接填入固定的校名、专业和起止年月。
+- school: "{university}"
+  short_school: ["SUSTech", "", ""]
+  program: ["{major}", "{major}专业", "{major}專業"]
+  short_program: ["Math & Applied Math", "", ""]
+  status: ["Undergraduate", "本科在读", "本科在讀"]
+  short_status: ["Undergrad", "", ""]
+  start: "{enrolled}"
+
+# 新增学历时，复制以下五行到末尾，去掉注释符号并填写实际内容。
+# 年月使用 YYYY-MM 格式，仍在读时省略 end。可选简称字段为 short_school、short_program 和 short_status。
+# - school: ["School", "学校", "學校"]
+#   program: ["Program", "专业", "專業"]
+#   status: ["Status", "状态", "狀態"]
+#   start: "YYYY-MM"
+#   end: "YYYY-MM"

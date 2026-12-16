@@ -1,0 +1,8 @@
+{%- assign date_value = include.month | append: '-01' -%}
+<time datetime="{{ include.month | escape }}">
+  {%- if page.lang == 'en' -%}
+    <span class="degree-long">{{ date_value | date: '%b %Y' }}</span><span class="degree-short" data-no-index>{{ date_value | date: "%b ’%y" }}</span>
+  {%- else -%}
+    <span class="degree-long">{{ date_value | date: '%Y年%-m月' }}</span><span class="degree-short" data-no-index>{{ date_value | date: '%Y.%m' }}</span>
+  {%- endif -%}
+</time>
