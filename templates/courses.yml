@@ -1,0 +1,26 @@
+# 添加至 _data/courses.yml 列表。三语字段也可以写单个共用字符串。
+- slug: course-slug
+  published: false
+  status: current
+  title: ["Course title", "课程名称", "課程名稱"]
+  term: ["Term", "学期", "學期"]
+  info: ["Description", "课程信息", "課程信息"]
+  tutorial:
+    - time: "【习题课时间】"
+      place: "【地点】"
+  office:
+    - time: "【答疑时间】"
+      place: "【地点】"
+  announcements:
+    - date: "2026-01-01"
+      text: ["Notice", "公告", "公告"]
+  handouts:
+    - title: ["Handout", "讲义", "講義"]
+      pdf: /assets/files/handout.pdf
+  exercises:
+    - title: ["Exercises", "习题", "習題"]
+      questions: /assets/files/questions.pdf
+      solutions: /assets/files/solutions.pdf
+  links:
+    - title: ["Resource", "资源", "資源"]
+      url: https://example.org/

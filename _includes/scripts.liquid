@@ -1,0 +1,31 @@
+<script defer src="{{ '/assets/js/jasper.js' | relative_url }}"></script>
+{% if page.original_lang or page.section == 'photography' %}
+  <script defer src="{{ '/assets/js/reader.js' | relative_url }}"></script>
+{% endif %}
+{% if page.original_lang or page.math %}
+  {% comment %}插件使用原始路径，这里只替换 MathJax 主文件的路径，避免重复添加项目名前缀。{% endcomment %}
+  {% assign engine = site.third_party_libraries.mathjax.url.js %}
+  {% assign local_engine = engine | relative_url %}
+  {% capture scripts %}{% include plugins/al_math_scripts.liquid %}{% endcapture %}
+  {{ scripts | replace: engine, local_engine }}
+  <script>
+    // 限定正文排版区，使用 AMS 编号及 \label / \eqref；界面语言不会改写公式。
+    window.MathJax.tex.processEscapes = true;
+    window.MathJax.options.ignoreHtmlClass = 'no-math';
+    window.MathJax.startup = {
+      elements: ['.prose'],
+      pageReady() {
+        return window.MathJax.startup.defaultPageReady().then(() => {
+          // 数学辅助层已提供文字。带可聚焦交叉引用的 SVG 也需要向读屏器公开链接。
+          document.querySelectorAll('.prose mjx-container svg a').forEach(a => {
+            const svg = a.closest('svg');
+            svg.removeAttribute('aria-hidden');
+            svg.setAttribute('role', 'group');
+            const text = a.closest('mjx-container').querySelector('mjx-assistive-mml')?.textContent;
+            a.setAttribute('aria-label', text || a.getAttribute('href'));
+          });
+        });
+      }
+    };
+  </script>
+{% endif %}

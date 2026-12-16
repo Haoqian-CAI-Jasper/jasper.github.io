@@ -1,0 +1,15 @@
+---
+layout: default
+---
+<div id="main" tabindex="-1" class="section">
+  <header class="section-head">
+    <a class="kicker" href="{{ page.links.photography | relative_url }}">{{ page.t.photography }}</a>
+    <h1>{{ page.title | escape }}</h1>
+    {% include photo-meta.liquid record=page.record %}
+    <p>{{ page.record.description | local: page.lang | escape }}</p>
+  </header>
+  <div class="masonry">
+    {% for photo in page.record.photos %}{% include photo.liquid photo=photo %}{% else %}{% include empty.liquid %}{% endfor %}
+  </div>
+  <p class="rights">© {{ page.profile.name | escape }} · {{ page.t.rights }}</p>
+</div>

@@ -1,0 +1,6 @@
+# 修改好内容后，再添加至 _data/cv.yml。每组及各条目的字段都可使用三语数组。
+- title: ["Section", "模块名", "模塊名"]
+  entries:
+    - period: "【时间】"
+      title: "【条目】"
+      detail: "【说明】"

@@ -1,0 +1,19 @@
+# 三语字段依次是英文、简体中文、繁体中文。可选字段可留空。
+name: ["Haoqian Cai (Jasper)", "蔡浩谦（Jasper）", "蔡浩謙（Jasper）"]
+brand: Jasper
+email: caihaoqian1112@gmail.com
+portrait: /assets/img/portrait.webp
+university: ["Southern University of Science and Technology", "南方科技大学", "南方科技大學"]
+department: ["Department of Mathematics", "数学系", "數學系"]
+major: ["Mathematics and Applied Mathematics", "数学与应用数学", "數學與應用數學"]
+level: [Undergraduate, 本科, 本科]
+enrolled: "2025-09"
+# {major} 和 {university} 来自上方的同名字段。
+bio:
+  - "I’m an undergraduate student majoring in {major} at the {university} (SUSTech)."
+  - "我就读于{university}{department}，是{major}专业的本科生。"
+  - "我就讀於{university}{department}，是{major}專業的本科生。"
+interests: []
+# 可选的个人栏目横幅。请使用 /assets/photos/ 中已去除元数据的文件，并补上三语说明。
+personal_cover:
+personal_cover_alt: []

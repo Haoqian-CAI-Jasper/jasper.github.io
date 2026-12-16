@@ -1,0 +1,9 @@
+{% assign file = include.path | relative_url | escape %}
+<details class="pdf">
+  <summary>{{ include.title | escape }} · {{ page.t.preview }} (PDF)</summary>
+  <div class="file-actions">
+    <a href="{{ file }}" target="_blank" rel="noopener">{{ page.t.open_pdf }} ↗</a>
+    <a href="{{ file }}" download>{{ page.t.download }} ↓</a>
+  </div>
+  <iframe title="{{ include.title | escape }} PDF" src="{{ file }}" loading="lazy"></iframe>
+</details>

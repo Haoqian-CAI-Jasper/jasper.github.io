@@ -1,0 +1,5 @@
+<a class="line-link" href="{{ include.item.url | relative_url | escape }}" rel="noopener">
+  <span>{{ include.item.title | local: page.lang | escape }}</span>
+  <small>{{ include.item.description | local: page.lang | escape }}</small>
+  {% include icon.liquid name="external" %}
+</a>

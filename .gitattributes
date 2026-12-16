@@ -1,2 +1,15 @@
-# Force LF line endings, needed for Docker to work on Windows
+* text=auto
 *.sh text eol=lf
+*.rb text eol=lf
+*.liquid text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+bin/* text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.woff2 binary
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary
+*.pdf binary

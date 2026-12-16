@@ -1,0 +1,27 @@
+{% assign items = site.data.entries[page.section] %}
+{% assign categories = site.data.taxonomy[page.section] %}
+{% if items.size == 0 %}
+  {% include empty.liquid %}
+{% else %}
+  {% if categories %}
+    {% assign tags = items | map: 'tags' | compact | uniq | sort %}
+    <div class="filters" data-filters>
+      <label>{% if page.section == 'notes' %}{{ page.t.topic }}{% else %}{{ page.t.category }}{% endif %}
+        <select id="category">
+          <option value="">{{ page.t.all }}</option>
+          {% for cat in categories %}<option value="{{ cat[0] }}">{{ cat[1] | local: page.lang | escape }}</option>{% endfor %}
+        </select>
+      </label>
+      {% if tags.size > 0 %}<label>{{ page.t.tag }}
+        <select id="tag">
+          <option value="">{{ page.t.all }}</option>
+          {% for tag in tags %}<option value="{{ tag | escape }}">{{ tag | escape }}</option>{% endfor %}
+        </select>
+      </label>{% endif %}
+      <p hidden role="status">{{ page.t.no_results }}</p>
+    </div>
+  {% endif %}
+  <div class="{% if page.section == 'projects' %}card-grid{% else %}entries{% endif %}">
+    {% for item in items %}{% include card.liquid item=item %}{% endfor %}
+  </div>
+{% endif %}

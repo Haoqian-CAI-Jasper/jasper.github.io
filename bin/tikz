@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 仅处理自己信任的 standalone 文档。中间文件写到临时目录。
+set -euo pipefail
+if [[ $# != 2 || "$2" != *.svg ]]; then echo "用法：bash bin/tikz 图.tex assets/files/diagram.svg" >&2; exit 1; fi
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$(dirname "$2")"
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -jobname=diagram -output-directory="$tmp" "$1"
+pdftocairo -svg "$tmp/diagram.pdf" "$2"

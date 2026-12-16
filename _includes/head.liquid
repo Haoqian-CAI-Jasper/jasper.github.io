@@ -1,0 +1,77 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+{% comment %}仅无语言标识的根入口读取偏好，明确的语言、文章和锚点优先。{% endcomment %}
+<script>
+  (() => {
+    const root = document.documentElement;
+    root.dataset.theme = 'dark';
+    const base = {{ site.baseurl | safe_json }};
+    window.jasperBase = base;
+    try {
+      if (localStorage.getItem(base + ':theme') === 'light') root.dataset.theme = 'light';
+      {% if page.section == 'home' and page.lang == 'en' %}
+        const choice = new URLSearchParams(location.search).get('lang');
+        const lang = choice || localStorage.getItem(base + ':lang');
+        const paths = {{ page.versions | safe_json }};
+        if ((!location.search || choice) && !location.hash && ['zh-Hans','zh-Hant'].includes(lang)) {
+          location.replace(base + paths[lang]);
+        }
+      {% endif %}
+    } catch (_) {}
+  })();
+</script>
+{% assign label = page.title | append: " · " | append: site.title %}
+{% if page.section == 'home' %}{% assign label = site.title %}{% endif %}
+<title>{{ label | escape }}</title>
+<meta name="description" content="{{ page.description | strip_html | normalize_whitespace | escape }}">
+<meta name="author" content="{{ page.profile.name | escape }}">
+{% if page.section == 'not_found' %}
+  <meta name="robots" content="noindex">
+{% else %}
+  <link rel="canonical" href="{{ page.canonical | absolute_url }}">
+  {% unless page.original_lang %}
+    {% for v in page.versions %}
+      <link rel="alternate" hreflang="{{ v[0] }}" href="{{ v[1] | absolute_url }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ page.route | absolute_url }}">
+  {% endunless %}
+  {% assign share_image = page.cover | default: site.og_image | absolute_url %}
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta property="og:type" content="{% if page.original_lang %}article{% else %}website{% endif %}">
+  <meta property="og:url" content="{{ page.canonical | absolute_url }}">
+  <meta property="og:title" content="{{ label | escape }}">
+  <meta property="og:locale" content="{{ page.locale }}">
+  <meta property="og:description" content="{{ page.description | strip_html | escape }}">
+  <meta property="og:image" content="{{ share_image }}">
+  <meta property="og:image:alt" content="{{ page.cover_alt | default: page.profile.name | escape }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ label | escape }}">
+  <meta name="twitter:description" content="{{ page.description | strip_html | escape }}">
+  <meta name="twitter:image" content="{{ share_image }}">
+  {% if page.original_lang %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">{% endif %}
+  {% if page.last_modified_at %}<meta property="article:modified_time" content="{{ page.last_modified_at | date_to_xmlschema }}">{% endif %}
+  <script type="application/ld+json">{{ page.schema | safe_json }}</script>
+{% endif %}
+<link rel="icon" href="{{ site.icon | prepend: '/assets/img/' | relative_url }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/img/portrait-32.png' | relative_url }}">
+<link rel="apple-touch-icon" href="{{ site.apple_touch_icon | prepend: '/assets/img/' | relative_url }}">
+<link rel="preload" href="{{ '/assets/fonts/inter/files/inter-latin-wght-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/eb-garamond/files/eb-garamond-latin-wght-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/assets/css/tailwind.css' | relative_url }}">
+{% assign fonts = "inter/wght,inter/wght-italic,eb-garamond/wght,eb-garamond/wght-italic" | split: ',' %}
+{% for font in fonts %}<link rel="stylesheet" href="{{ font | prepend: '/assets/fonts/' | append: '.css' | relative_url }}">{% endfor %}
+{% for script in site.data.languages %}
+  {% assign code = script[0] %}
+  {% if code == "en" %}{% continue %}{% endif %}
+  {% if page.lang == code or page.original_lang == code %}
+    {% assign region = 'sc' %}{% if code == 'zh-Hant' %}{% assign region = 'tc' %}{% endif %}
+    <link rel="stylesheet" href="{{ '/assets/fonts/noto-sans-' | append: region | append: '/wght.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/fonts/noto-serif-' | append: region | append: '/wght.css' | relative_url }}">
+  {% endif %}
+{% endfor %}
+{% if page.original_lang %}
+  <link rel="stylesheet" href="{{ '/assets/css/jekyll-pygments-themes-native.css' | relative_url }}">
+{% endif %}
+<link rel="stylesheet" href="{{ '/assets/css/jasper.css' | relative_url }}">

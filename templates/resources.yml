@@ -1,0 +1,5 @@
+# 修改好内容后，再添加至 _data/resources.yml。
+- category: books
+  title: ["Resource title", "资料标题", "資料標題"]
+  url: https://example.org/
+  description: ["Description", "资料简介", "資料簡介"]

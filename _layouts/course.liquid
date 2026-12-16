@@ -1,0 +1,57 @@
+---
+layout: default
+---
+{% assign course = page.record %}
+<div id="main" tabindex="-1" class="section course">
+  <header class="section-head">
+    <a class="kicker" href="{{ page.links.teaching | relative_url }}">{{ page.t.teaching }}</a>
+    <h1>{{ page.title | escape }}</h1>
+    <p class="meta">{{ course.term | local: page.lang | escape }} · {{ page.t[course.status] }}</p>
+  </header>
+  {% if course.info %}<section class="block"><h2>{{ page.t.info }}</h2><p>{{ course.info | local: page.lang | escape | newline_to_br }}</p></section>{% endif %}
+  {% assign slots = 'tutorial,office' | split: ',' %}
+  {% for slot in slots %}
+    {% if course[slot].size > 0 %}
+      <section class="block">
+        <h2>{{ page.t[slot] }}</h2>
+        {% for meeting in course[slot] %}
+          <p>{{ meeting.time | local: page.lang | escape }} · {{ meeting.place | local: page.lang | escape }}</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+  {% endfor %}
+  {% if course.announcements.size > 0 %}
+    <section class="block">
+      <h2>{{ page.t.announcements }}</h2>
+      {% for notice in course.announcements %}
+        <p><time datetime="{{ notice.date }}">{{ notice.date | site_date: page.lang }}</time> · {{ notice.text | local: page.lang | escape }}</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% assign pages = site.data.entries.teaching | where: 'course', course.slug %}
+  {% if course.handouts.size > 0 or pages.size > 0 %}
+    <section class="block">
+      <h2>{{ page.t.handouts }}</h2>
+      {% for item in pages %}<a class="line-link" href="{{ item.route | prepend: page.prefix | relative_url }}"><span lang="{{ item.original_lang }}">{{ item.title | escape }}</span>{% include icon.liquid name="arrow" %}</a>{% endfor %}
+      {% for handout in course.handouts %}
+        {% assign label = handout.title | local: page.lang %}
+        {% include pdf.liquid path=handout.pdf title=label %}
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if course.exercises.size > 0 %}
+    <section class="block">
+      <h2>{{ page.t.exercises }}</h2>
+      {% for worksheet in course.exercises %}
+        <h3>{{ worksheet.title | local: page.lang | escape }}</h3>
+        {% if worksheet.questions %}{% include pdf.liquid path=worksheet.questions title=page.t.questions %}{% endif %}
+        {% if worksheet.solutions %}{% include pdf.liquid path=worksheet.solutions title=page.t.solutions %}{% endif %}
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if course.links.size > 0 %}
+    <section class="block"><h2>{{ page.t.links }}</h2>
+      {% for item in course.links %}{% include resource-link.liquid item=item %}{% endfor %}
+    </section>
+  {% endif %}
+</div>

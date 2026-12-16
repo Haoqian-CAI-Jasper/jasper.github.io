@@ -1,0 +1,19 @@
+# 添加至 _data/albums.yml。高清图与网页图均使用 bin/photo 处理后的文件。
+- slug: album-slug
+  published: false
+  title: ["Album title", "相册标题", "相冊標題"]
+  description: ["Description", "相册说明", "相冊說明"]
+  location: ["Location", "地点", "地點"]
+  date: "YYYY-MM"
+  tags: ["【主题】"]
+  cover: /assets/photos/album/one.jpg
+  photos:
+    - src: /assets/photos/album/one.jpg
+      hd: /assets/photos/album/one-hd.jpg
+      alt: "【描述画面供无法查看图片的读者使用】"
+      title: "【照片标题】"
+      caption: "【说明】"
+      location: "【选择公开的地点】"
+      date: "YYYY-MM-DD"
+      # width: 1200
+      # height: 1600

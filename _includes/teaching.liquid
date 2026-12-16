@@ -1,0 +1,15 @@
+{% if site.data.courses.size == 0 %}{% include empty.liquid %}{% else %}
+  {% assign statuses = "current,archive" | split: ',' %}
+  {% for status in statuses %}
+    {% assign courses = site.data.courses | where: 'status', status %}
+    <section class="block">
+      <h2>{{ page.t[status] }}</h2>
+      {% for course in courses %}
+        <a class="line-link" href="{{ course.route | prepend: page.prefix | relative_url }}">
+          <span>{{ course.title | local: page.lang | escape }}</span>
+          <small>{{ course.term | local: page.lang | escape }}</small>{% include icon.liquid name="arrow" %}
+        </a>
+      {% else %}{% include empty.liquid %}{% endfor %}
+    </section>
+  {% endfor %}
+{% endif %}

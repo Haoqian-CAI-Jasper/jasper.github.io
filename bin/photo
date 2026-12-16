@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# 输入原片与不含扩展名的相对路径，生成网页图和高清图。原始文件放在站点目录外。
+set -euo pipefail
+if [[ $# != 2 || ! "$2" =~ ^[a-zA-Z0-9][a-zA-Z0-9_/-]*$ ]]; then
+  echo "用法：bash bin/photo 原片.jpg album/name" >&2
+  exit 1
+fi
+target="assets/photos/$2"
+mkdir -p "$(dirname "$target")"
+if command -v magick >/dev/null; then convert_tool=magick; else convert_tool=convert; fi
+"$convert_tool" "$1" -auto-orient -colorspace sRGB -strip -quality 95 "$target-hd.jpg"
+"$convert_tool" "$target-hd.jpg" -resize '1600x1600>' -strip -quality 87 "$target.jpg"
+printf 'src: /%s.jpg\nhd: /%s-hd.jpg\n' "$target" "$target"

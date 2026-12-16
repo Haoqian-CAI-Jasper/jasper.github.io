@@ -1,7 +1,8 @@
 ---
+layout: null
 permalink: /robots.txt
+sitemap: false
 ---
 User-agent: *
-Disallow:
-
-Sitemap: {{ site.baseurl | prepend: site.url }}/sitemap.xml
+Allow: /
+Sitemap: {{ '/sitemap.xml' | absolute_url }}

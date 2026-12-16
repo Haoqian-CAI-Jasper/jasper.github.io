@@ -1,0 +1,14 @@
+# 路径只写站内部分，构建时自动补 baseurl 和语言前缀。
+home:         {path: /}
+academics:    {path: /academics/, children: [research, notes, publications, resources]}
+research:     {path: /academics/research/, icon: compass}
+notes:        {path: /academics/notes/, icon: book}
+publications: {path: /academics/publications/, icon: paper}
+resources:    {path: /academics/resources/, icon: stack}
+teaching:     {path: /teaching/}
+personal:     {path: /personal/, children: [projects, writings, photography, others]}
+projects:     {path: /personal/projects/, icon: layers}
+writings:     {path: /personal/writings/, icon: pen}
+photography:  {path: /personal/photography/, icon: camera}
+others:       {path: /personal/others/, icon: star}
+cv:           {path: /cv/}

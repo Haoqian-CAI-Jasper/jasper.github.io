@@ -1,0 +1,44 @@
+---
+layout: default
+---
+<div id="main" tabindex="-1" class="home">
+  <section class="intro" aria-labelledby="name">
+    <div class="intro-copy">
+      <p class="kicker">{{ page.t.about }}</p>
+      <h1 id="name">{{ page.profile.name | display_name }}</h1>
+      <p class="bio">{{ page.bio | escape }}</p>
+      <section class="contact" aria-label="{{ page.t.contact }}">
+        <a href="mailto:{{ page.profile.email | escape }}" title="{{ page.t.contact }}">{% include icon.liquid name="mail" %}{{ page.profile.email | escape }}</a>
+      </section>
+    </div>
+    <div class="portrait">
+      <img src="{{ page.profile.portrait | relative_url }}" alt="{{ page.profile.name | escape }}" width="800" height="800" fetchpriority="high">
+    </div>
+  </section>
+  <div class="profile-rows">
+    <section class="profile-row">
+      <h2>{% include icon.liquid name="education" %}{{ page.t.education }}</h2>
+      <div class="degree">
+        <h3>{{ page.profile.university | escape }}</h3>
+        <p>{{ page.profile.department | escape }}</p>
+        <p>{{ page.profile.major | escape }} <span class="middle-dot">·</span> {{ page.profile.level | escape }}</p>
+        <span class="dates">
+          {% include icon.liquid name="calendar" %}
+          {% assign start = page.profile.enrolled | append: '-01' %}
+          {% if page.lang == 'en' %}{{ start | date: '%b %Y' }}{% else %}{{ start | date: '%Y年%-m月' }}{% endif %} – {{ page.t.present }}
+        </span>
+      </div>
+    </section>
+    <section class="profile-row">
+      <h2>{% include icon.liquid name="book" %}{{ page.t.interests }}</h2>
+      <p>{% if page.profile.interests %}{{ page.profile.interests | escape }}{% else %}{{ page.t.soon }}{% endif %}</p>
+    </section>
+    <section class="profile-row">
+      <h2>{% include icon.liquid name="layers" %}{{ page.t.featured }}</h2>
+      {% assign featured = site.data.entries.projects | where: 'featured', true %}
+      {% if featured.size > 0 %}
+        <div class="card-grid">{% for item in featured %}{% include card.liquid item=item %}{% endfor %}</div>
+      {% else %}<p>{{ page.t.soon }}</p>{% endif %}
+    </section>
+  </div>
+</div>

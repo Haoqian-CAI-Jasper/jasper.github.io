@@ -1,0 +1,31 @@
+<footer class="colophon">
+  <div class="foot-in">
+    <span>© {{ site.time | date: '%Y' }} {{ page.profile.name | escape }}</span>
+    {% if site.last_updated %}<span>{{ page.t.updated }} <time datetime="{{ site.time | date_to_xmlschema }}">{{ site.time | site_date: page.lang }}</time></span>{% endif %}
+  </div>
+</footer>
+<dialog id="search" aria-label="{{ page.t.search }}" data-loading="{{ page.t.loading }}" data-error="{{ page.t.search_error }}" data-empty="{{ page.t.no_results }}">
+  <div class="search-row flex items-center">
+    {% include icon.liquid name="search" %}
+    <input type="search" autocomplete="off" spellcheck="false" aria-label="{{ page.t.search }}" placeholder="{{ page.t.search_hint }}" autofocus>
+    <button class="tool" data-close aria-label="{{ page.t.close }}">{% include icon.liquid name="close" %}</button>
+  </div>
+  <div id="results" aria-live="polite"></div>
+</dialog>
+{% if page.original_lang or page.section == 'photography' %}
+  <dialog id="viewer" aria-label="{{ page.t.expand }}">
+    <div class="viewer-bar">
+      <span class="counter"></span>
+      <a class="hd" target="_blank" rel="noopener">{{ page.t.hd }} {% include icon.liquid name="external" %}</a>
+      <button class="tool" id="fullscreen" aria-label="{{ page.t.fullscreen }}" title="{{ page.t.fullscreen }}">{% include icon.liquid name="focus" %}</button>
+      <button class="tool" data-close aria-label="{{ page.t.close }}" autofocus>{% include icon.liquid name="close" %}</button>
+    </div>
+    <div class="stage">
+      <button class="tool backward" aria-label="{{ page.t.prev_image }}">{% include icon.liquid name="arrow" %}</button>
+      <img alt="{{ page.t.expand }}">
+      <button class="tool forward" aria-label="{{ page.t.next_image }}">{% include icon.liquid name="arrow" %}</button>
+    </div>
+    <div class="caption" aria-live="polite"></div>
+    {% if page.section == 'photography' %}<small>{{ page.t.rights }}</small>{% endif %}
+  </dialog>
+{% endif %}

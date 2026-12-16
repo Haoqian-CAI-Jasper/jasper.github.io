@@ -1,0 +1,11 @@
+{% if site.data.resources.size == 0 %}{% include empty.liquid %}{% else %}
+  {% for group in site.data.taxonomy.resources %}
+    {% assign links = site.data.resources | where: 'category', group[0] %}
+    {% if links.size > 0 %}
+      <section class="block">
+        <h2>{{ group[1] | local: page.lang | escape }}</h2>
+        {% for item in links %}{% include resource-link.liquid item=item %}{% endfor %}
+      </section>
+    {% endif %}
+  {% endfor %}
+{% endif %}

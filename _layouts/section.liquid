@@ -1,0 +1,41 @@
+---
+layout: default
+---
+{% assign key = page.section %}
+{% assign group = site.data.navigation[key] %}
+<div id="main" tabindex="-1" class="section {{ key }}">
+  <header class="section-head">
+    {% if page.parent %}<a class="kicker" href="{{ page.links[page.parent] | relative_url }}">{{ page.t[page.parent] }}</a>{% endif %}
+    {% if key == 'personal' and page.profile.personal_cover %}
+      <img class="backdrop" src="{{ page.profile.personal_cover | relative_url }}" alt="{{ page.profile.personal_cover_alt | escape }}">
+    {% endif %}
+    <h1>{{ page.title | escape }}</h1>
+  </header>
+  {% if group.children %}
+    <div class="portals">
+      {% for child in group.children %}
+        {% assign symbol = site.data.navigation[child].icon %}
+        <a href="{{ page.links[child] | relative_url }}">
+          {% if key == 'personal' %}<span class="ordinal">0{{ forloop.index }}</span>{% else %}{% include icon.liquid name=symbol %}{% endif %}
+          <h2>{{ page.t[child] }}</h2>
+          {% include icon.liquid name="arrow" %}
+        </a>
+      {% endfor %}
+    </div>
+  {% elsif key == 'not_found' %}
+    <a class="accent" href="{{ page.links.home | relative_url }}">{{ page.t.go_home }} →</a>
+  {% elsif key == 'publications' %}
+    {% if site.data.has_publications %}{% bibliography --file publications %}{% else %}{% include empty.liquid %}{% endif %}
+  {% elsif key == 'teaching' %}
+    {% include teaching.liquid %}
+  {% elsif key == 'resources' %}
+    {% include resources.liquid %}
+  {% elsif key == 'photography' %}
+    {% include albums.liquid %}
+  {% elsif key == 'cv' %}
+    {% include cv-sections.liquid %}
+  {% else %}
+    {% include entries.liquid %}
+  {% endif %}
+  {{ content }}
+</div>

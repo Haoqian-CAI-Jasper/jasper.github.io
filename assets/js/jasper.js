@@ -1,0 +1,210 @@
+/* 只在本设备保存主动选择的界面语言和配色，不记录搜索词或浏览历史。 */
+(() => {
+  'use strict';
+  const one = (s, node = document) => node.querySelector(s);
+  const all = (s, node = document) => Array.from(node.querySelectorAll(s));
+  const root = document.documentElement;
+  const base = window.jasperBase || '';
+  const lang = root.lang;
+  const remember = (key, value) => {
+    try { localStorage.setItem(base + ':' + key, value); } catch (_) { /* 私密浏览也能切换 */ }
+  };
+  const theme = one('#theme');
+  function labelTheme() {
+    const label = root.dataset.theme === 'dark' ? theme.dataset.light : theme.dataset.dark;
+    theme.title = label;
+    theme.setAttribute('aria-label', label);
+  }
+  labelTheme();
+  theme.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    labelTheme();
+    remember('theme', root.dataset.theme);
+  });
+  all('[data-lang]').forEach(a => {
+    a.addEventListener('click', () => {
+      if (one('.article')) a.hash = location.hash;
+      remember('lang', a.dataset.lang);
+    });
+  });
+
+  // 一级文字始终可进入汇总首页，相邻按钮单独展开子菜单。
+  const menu = one('#menu');
+  const primary = one('#primary');
+  const mobile = matchMedia('(max-width: 860px)');
+  const popups = all('[data-popup]');
+  const setOpen = (parent, state) => {
+    one('[data-open]', parent).setAttribute('aria-expanded', String(state));
+    one('.popup', parent).hidden = !state;
+  };
+  const closePopups = () => popups.forEach(el => setOpen(el, false));
+  const setMobile = state => {
+    menu.setAttribute('aria-expanded', String(state));
+    primary.classList.toggle('expanded', state);
+    closePopups();
+  };
+  menu.addEventListener('click', event => {
+    const opening = !primary.classList.contains('expanded');
+    setMobile(opening);
+    if (opening && event.detail === 0) one('a', primary).focus();
+  });
+  mobile.addEventListener('change', () => { if (!mobile.matches) setMobile(false); });
+  popups.forEach(parent => {
+    const trigger = one('[data-open]', parent);
+    const panel = one('.popup', parent);
+    function expand(open) {
+      closePopups();
+      if (parent.classList.contains('locale')) setMobile(false);
+      setOpen(parent, open);
+    }
+    trigger.addEventListener('click', () => expand(panel.hidden));
+    parent.addEventListener('keydown', event => {
+      const links = all('a', panel);
+      if (['ArrowUp', 'ArrowDown'].includes(event.key)) {
+        event.preventDefault();
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        const index = links.indexOf(document.activeElement);
+        if (panel.hidden) expand(true);
+        links[index < 0 ? (direction > 0 ? 0 : links.length - 1) : (index + direction + links.length) % links.length].focus();
+      }
+    });
+    parent.addEventListener('focusout', event => {
+      if (event.relatedTarget && !parent.contains(event.relatedTarget)) setOpen(parent, false);
+    });
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-popup]')) closePopups();
+    if (!event.target.closest('.mast')) setMobile(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (!event.target.closest('.mast')) setMobile(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || one('dialog[open]')) return;
+    const popup = popups.find(el => !one('.popup', el).hidden);
+    if (popup) {
+      setOpen(popup, false);
+      one('[data-open]', popup).focus();
+    } else if (primary.classList.contains('expanded')) {
+      setMobile(false);
+      menu.focus();
+    }
+  });
+
+  // 索引按需读取，匹配三语标题、栏目和全文。结果使用 textContent，不拼接 HTML。
+  const dialog = one('#search');
+  const box = one('input', dialog);
+  const results = one('#results');
+  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+  let records;
+  function render() {
+    if (!records) return;
+    const terms = normalize(box.value).split(' ').filter(Boolean);
+    const list = [];
+    for (const item of records) {
+      if (!terms.length && (item.lang !== lang || item.versions)) continue;
+      if (!terms.every(t => item.haystack.includes(t))) continue;
+      const score = (item.lang === lang ? 3 : 0) + terms.reduce((n, t) => n + (item.heading.includes(t) ? 10 : 0), 0);
+      list.push({ item, score });
+    }
+    const frag = document.createDocumentFragment();
+    list.sort((a, b) => b.score - a.score).forEach(({ item }) => {
+      const link = document.createElement('a');
+      const route = item.versions ? item.versions[lang] : item.url;
+      link.href = base + route + (route === '/' ? '?lang=en' : '');
+      link.lang = item.lang;
+      const label = document.createElement('span');
+      label.textContent = item.title;
+      const badge = document.createElement('small');
+      badge.textContent = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文' }[item.lang];
+      link.append(label, badge);
+      frag.append(link);
+    });
+    results.replaceChildren(frag);
+    results.scrollTop = 0;
+    if (!list.length) results.textContent = dialog.dataset.empty;
+  }
+  async function openSearch() {
+    if (one('dialog[open]')) return;
+    setMobile(false);
+    dialog.showModal();
+    box.value = '';
+    box.focus();
+    if (!records) {
+      results.textContent = dialog.dataset.loading;
+      try {
+        const res = await fetch(base + '/search.json', { credentials: 'omit' });
+        if (!res.ok) throw new Error('search');
+        records = (await res.json()).map(item => ({
+          ...item, heading: normalize(item.title), haystack: normalize([item.title, item.section, item.text].join(' '))
+        }));
+      } catch (_) {
+        results.textContent = dialog.dataset.error;
+        return;
+      }
+    }
+    render();
+  }
+  one('#find').addEventListener('click', openSearch);
+  box.addEventListener('input', render);
+  dialog.addEventListener('keydown', event => {
+    const links = all('a', results);
+    if (event.isComposing) return;
+    // search 输入框会优先消费 Esc。统一为按一次即关闭对话框。
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      dialog.close();
+      return;
+    }
+    if (!links.length) return;
+    if (event.key === 'Enter' && event.target === box) {
+      event.preventDefault();
+      links[0].click();
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const i = links.indexOf(document.activeElement);
+      const next = i + (event.key === 'ArrowDown' ? 1 : -1);
+      (links[next] || (i === -1 ? links.at(-1) : box)).focus();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  all('dialog').forEach(el => {
+    one('[data-close]', el).addEventListener('click', () => el.close());
+    el.addEventListener('click', evt => {
+      if (evt.target !== el) return;
+      const rect = el.getBoundingClientRect();
+      if (evt.clientX < rect.left || evt.clientX > rect.right || evt.clientY < rect.top || evt.clientY > rect.bottom) el.close();
+    });
+  });
+
+  const filters = one('[data-filters]');
+  if (filters) {
+    const entries = all('[data-category]');
+    const filter = () => {
+      const tag = one('#tag')?.value;
+      const category = one('#category').value;
+      for (const item of entries) {
+        const tags = JSON.parse(item.dataset.tags || '[]') || [];
+        item.hidden = Boolean((category && category !== item.dataset.category) || (tag && !tags.includes(tag)));
+      }
+      one('[role=status]', filters).hidden = entries.some(item => !item.hidden);
+    };
+    filters.addEventListener('change', filter);
+    filter();
+  }
+  const views = all('[data-switch] button');
+  views.forEach(button => button.addEventListener('click', () => {
+    views.forEach(view => {
+      const chosen = view === button;
+      view.setAttribute('aria-pressed', String(chosen));
+      document.getElementById(view.getAttribute('aria-controls')).hidden = !chosen;
+    });
+  }));
+})();

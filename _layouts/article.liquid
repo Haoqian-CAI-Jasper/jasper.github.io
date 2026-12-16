@@ -1,0 +1,73 @@
+---
+layout: default
+---
+{% assign section = page.section %}
+{% assign taxonomy = site.data.taxonomy[section] %}
+{% assign return_path = page.links[section] %}
+{% assign return_label = page.t[section] %}
+{% if section == 'teaching' %}
+  {% assign course = site.data.courses | where: 'slug', page.course | first %}
+  {% assign return_path = course.route | prepend: page.prefix %}
+  {% assign return_label = course.title | local: page.lang %}
+{% endif %}
+<progress id="progress" max="100" value="0" aria-label="{{ page.t.progress }}"></progress>
+<article id="main" tabindex="-1" class="article">
+  <header class="story-head">
+    <a class="kicker" href="{{ return_path | relative_url }}">{{ return_label | escape }}</a>
+    <h1 lang="{{ page.original_lang }}">{{ page.title | escape }}</h1>
+    <div class="meta">
+      <span>{{ page.t.published }} <time datetime="{{ page.date | date: '%F' }}">{{ page.date | site_date: page.lang }}</time></span>
+      {% if page.last_modified_at %}<span>{{ page.t.modified }} <time datetime="{{ page.last_modified_at | date: '%F' }}">{{ page.last_modified_at | site_date: page.lang }}</time></span>{% endif %}
+      <span>{{ page.minutes }} {{ page.t.minutes }}</span>
+    </div>
+    <div class="meta">
+      {% if page.category %}<span>{{ taxonomy[page.category] | local: page.lang | escape }}</span>{% endif %}
+      {% for tag in page.tags %}<span>#{{ tag | escape }}</span>{% endfor %}
+    </div>
+  </header>
+  {% if page.cover %}<img class="story-cover" src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}">{% endif %}
+  <div class="story-grid">
+    <div class="reading-tools">
+      <div class="reader-buttons">
+        <button id="focus" data-on="{{ page.t.exit_focus }}" data-off="{{ page.t.focus }}" aria-pressed="false">{% include icon.liquid name="focus" %}<span>{{ page.t.focus }}</span></button>
+        <button id="share" data-copy="{{ page.t.copy }}" data-copied="{{ page.t.copied }}">{% include icon.liquid name="share" %}<span aria-live="polite">{{ page.t.share }}</span></button>
+      </div>
+      <nav id="contents" aria-label="{{ page.t.contents }}" hidden>
+        <strong>{{ page.t.contents }}</strong><ol></ol>
+      </nav>
+    </div>
+    <div class="story-body">
+      <div class="prose" lang="{{ page.original_lang }}">
+        {{ content }}
+      </div>
+      {% if page.stack %}<section class="block"><h2>{{ page.t.stack }}</h2><p>{{ page.stack | join: ' · ' | escape }}</p></section>{% endif %}
+      {% if page.github %}<a class="accent" href="{{ page.github | escape }}" rel="noopener">GitHub ↗</a>{% endif %}
+      {% if page.images.size > 0 %}
+        <section class="project-images block"><h2>{{ page.t.gallery }}</h2>
+          {% for photo in page.images %}{% include photo.liquid photo=photo %}{% endfor %}
+        </section>
+      {% endif %}
+      {% if page.pdf %}{% include pdf.liquid path=page.pdf title=page.title %}{% endif %}
+      {% if page.notebook %}
+        <section class="block notebook">
+          <h2><a href="{{ page.notebook | relative_url }}" target="_blank" rel="noopener">{{ page.t.notebook }} ↗</a></h2>
+          <iframe title="{{ page.t.notebook }}" sandbox="" src="{{ page.notebook | relative_url }}" loading="lazy"></iframe>
+        </section>
+      {% endif %}
+      {% if page.references %}
+        <section class="block references"><h2>{{ page.t.references }}</h2>{% bibliography --cited_in_order %}</section>
+      {% endif %}
+    </div>
+  </div>
+  {% if page.older or page.newer %}
+    <nav class="paging">
+      {% if page.older %}<a href="{{ page.older.route | prepend: page.prefix | relative_url }}">← {{ page.t.previous }}<br><span lang="{{ page.older.original_lang }}">{{ page.older.title | escape }}</span></a>{% endif %}
+      {% if page.newer %}<a href="{{ page.newer.route | prepend: page.prefix | relative_url }}">{{ page.t.next }} →<br><span lang="{{ page.newer.original_lang }}">{{ page.newer.title | escape }}</span></a>{% endif %}
+    </nav>
+  {% endif %}
+  {% if page.related.size > 0 %}
+    <section class="related block" data-no-index><h2>{{ page.t.related }}</h2>
+      {% for item in page.related %}<a class="line-link" href="{{ item.route | prepend: page.prefix | relative_url }}"><span lang="{{ item.original_lang }}">{{ item.title | escape }}</span>{% include icon.liquid name="arrow" %}</a>{% endfor %}
+    </section>
+  {% endif %}
+</article>

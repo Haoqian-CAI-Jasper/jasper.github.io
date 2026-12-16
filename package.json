@@ -1,15 +1,12 @@
 {
+  "name": "jasper-website-checks",
+  "private": true,
   "scripts": {
-    "lint:prettier": "prettier . --check",
-    "lint:style-contract": "node test/style_contract.js",
-    "test:visual": "playwright test --config test/visual/playwright.config.js",
-    "test:visual:update": "playwright test --config test/visual/playwright.config.js --update-snapshots"
+    "check": "node --check assets/js/jasper.js && node --check assets/js/reader.js",
+    "test": "node test/browser.cjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.1",
-    "@shopify/prettier-plugin-liquid": "^1.11.1",
-    "pixelmatch": "^7.1.0",
-    "pngjs": "^7.0.0",
-    "prettier": "^3.9.9"
+    "@playwright/test": "1.57.0",
+    "axe-core": "4.14.1"
   }
 }

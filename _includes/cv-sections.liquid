@@ -1,0 +1,12 @@
+{% for part in site.data.cv %}
+  <section class="profile-row">
+    <h2>{{ part.title | local: page.lang | escape }}</h2>
+    <div>{% for row in part.entries %}
+      <div class="cv-item">
+        <small>{{ row.period | local: page.lang | escape }}</small>
+        <h3>{{ row.title | local: page.lang | escape }}</h3>
+        <p>{{ row.detail | local: page.lang | escape }}</p>
+      </div>
+    {% endfor %}</div>
+  </section>
+{% else %}{% include empty.liquid %}{% endfor %}

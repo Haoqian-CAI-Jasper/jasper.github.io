@@ -1,0 +1,22 @@
+{% if site.data.albums.size == 0 %}{% include empty.liquid %}{% else %}
+  <div class="switch" data-switch>
+    <button aria-controls="albums" aria-pressed="true">{{ page.t.albums }}</button>
+    <button aria-controls="photos" aria-pressed="false">{{ page.t.photos }}</button>
+  </div>
+  <div id="albums" class="card-grid">
+    {% for record in site.data.albums %}
+      {% assign first_photo = record.photos.first %}
+      <a class="entry" href="{{ record.route | prepend: page.prefix | relative_url }}">
+        <img src="{{ record.cover | default: first_photo.src | relative_url }}" alt="{{ record.title | local: page.lang | escape }}">
+        <div class="entry-text">
+          <h2>{{ record.title | local: page.lang | escape }}</h2>
+          {% include photo-meta.liquid record=record %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  <div id="photos" class="masonry" hidden>
+    {% for record in site.data.albums %}{% for photo in record.photos %}{% include photo.liquid photo=photo %}{% endfor %}{% endfor %}
+  </div>
+  <p class="rights">© {{ page.profile.name | escape }} · {{ page.t.rights }}</p>
+{% endif %}
