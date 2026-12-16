@@ -9,7 +9,7 @@
 | 要修改的内容 | 文件 | 说明 |
 | --- | --- | --- |
 | 姓名、简介、学校、专业、邮箱、兴趣、头像 | `_data/profile.yml` | 三语数组顺序为英文、简体、繁体 |
-| 首页社交账号 | `_data/social.yml` | YouTube、哔哩哔哩、Instagram、小红书、X 的完整主页链接 |
+| 首页社交账号 | `_data/social.yml` | YouTube、哔哩哔哩、Instagram、小红书、X、Facebook 的完整主页链接 |
 | 标签页标题、域名、基础路径 | `_config.yml` | 标题和姓名相互独立，改完重启服务 |
 | 固定页文字及下拉菜单 | `_data/ui.yml`、`_data/navigation.yml` | 分类名称另放在 `_data/taxonomy.yml` |
 | 课程、专题相册、学术资源、网页简历 | `_data/courses.yml`、`albums.yml`、`resources.yml`、`cv.yml` | 文件均在 `_data/` 下，空列表写 `[]` |
