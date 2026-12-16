@@ -123,6 +123,9 @@ a.kicker:hover {text-decoration:underline;text-underline-offset:.3em}
   .social-link:first-child .social-tooltip {left:0}
   .social-link:nth-last-child(-n+2) .social-tooltip {right:0}
 }
+@media (max-width:335px) {
+  .social-links {column-gap:3px}
+}
 .portrait {justify-self:center;width:min(82%,245px)}
 .portrait img {width:100%; aspect-ratio:.91;object-fit:cover;border-radius:14px;box-shadow:0 10px 38px #12091b20}
 .profile-row {display:grid;grid-template-columns:31% minmax(0,1fr);gap:12px;align-items:baseline;padding:26px 0;border-top:1px solid var(--line)}
