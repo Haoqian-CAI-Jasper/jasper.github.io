@@ -39,6 +39,7 @@ bundle exec ruby test/check.rb
 | --- | --- |
 | `_pages/`、`_data/` | 固定页入口、导航、三语文字、资料与结构化内容 |
 | `_notes/`、`_research/`、`_bibliography/` | 学习笔记、学术成果、BibTeX |
+| `_data/quotes.yml` | “个人”页的随机摘句。在空引号里填写原文，每行一句 |
 | `_teachings/`、`_projects/`、`_posts/`、`_extras/` | 讲义、项目、随笔、其他 |
 | `_plugins/jasper.rb` | 多语言路由、内容索引、公式环境、相册检查、SEO 数据 |
 | `_includes/`、`_layouts/` | 个人站视图及主题局部覆盖 |

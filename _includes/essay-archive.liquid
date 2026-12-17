@@ -1,8 +1,13 @@
 {% assign archive = site.data.essay_archive %}
 {% assign tags = items | map: 'tags' | compact | uniq | sort %}
 <div class="filters" data-essay-filters data-no-index hidden>
+  <div class="essay-genres" role="group" aria-label="{{ page.t.category }}" data-clear-label="{{ page.t.clear_genre }}">
+    {% for genre in site.data.taxonomy.writings %}
+      <button type="button" data-genre="{{ genre[0] }}" aria-pressed="false" aria-controls="essay-list">{{ genre[1] | local: page.lang | escape }}</button>
+    {% endfor %}
+  </div>
   <label>{{ page.t.first_edit_year }}
-    <select id="category">
+    <select id="essay-year">
       <option value="">{{ page.t.all }}</option>
       {% for group in archive %}
         <option value="{{ group.key }}">{% if group.key == 'earlier' %}{{ page.t.earlier }}{% else %}{{ group.key }}{{ page.t.year_suffix }}{% endif %}</option>
@@ -19,7 +24,7 @@
   {% endif %}
   <p hidden role="status">{{ page.t.no_results }}</p>
 </div>
-<div class="essay-archive">
+<div class="essay-archive" id="essay-list">
   {% for group in archive %}
     <details class="essay-year" data-year="{{ group.key }}"{% if group.entries.size > 0 %} open{% endif %}>
       <summary>

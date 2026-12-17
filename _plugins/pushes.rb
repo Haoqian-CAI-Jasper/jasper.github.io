@@ -40,20 +40,23 @@ module Jasper
       raise "#{field} 请填写文字或英、简、繁三项文字"
     end
 
-    # 原有的单一地名也可匹配三语词表。手填的译名优先，空白地点不输出。
+    # 和投稿台使用相同的兼容规则。旧稿没有分类时不猜测其文体。
+    def essay_category(value)
+      case value.to_s.strip.downcase
+      when "prose", "essays", "散文", "随笔", "隨筆" then "prose"
+      when "poetry", "诗词", "詩詞" then "poetry"
+      else "others"
+      end
+    end
+
+    # 单个地名在三语页面上保留原文。仅使用稿件明确提供的译名。
     def localized_location(value)
       return if value.nil? || value == []
       names = Array(push_text(value, "location", optional: true)).map { |s| s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }
       source = [names[1], names[2], names[0]].compact.find { |s| !s.empty? }
       return unless source
-
-      @location_names ||= @data.fetch("locations", []).each_with_object({}) do |row, table|
-        raise "地点词表每行需要英、简、繁三项文字" unless row.is_a?(Array) && row.size == 3 && row.all? { |s| s.is_a?(String) && !s.strip.empty? }
-        row.each { |s| table[s.downcase] = row }
-      end
-      defaults = @location_names[source.downcase] || [source] * 3
-      return defaults unless value.is_a?(Array)
-      names.each_with_index.map { |name, i| name.empty? ? defaults[i] : name }
+      return source unless value.is_a?(Array)
+      names.map { |name| name.empty? ? source : name }
     end
 
     def push_date(value, field)
@@ -78,6 +81,7 @@ module Jasper
               "uploaded_on" => uploaded, "edited_on" => edited,
               "display_date" => key == "edited_on" ? edited : uploaded,
               "tags" => [], "featured" => section == "projects" && raw["featured"] == true }
+      row["category"] = essay_category(raw["category"]) if section == "writings"
       if section == "photography"
         photos = raw["photos"]
         raise "相册需要至少一张照片" unless photos.is_a?(Array) && !photos.empty?
@@ -124,7 +128,7 @@ module Jasper
       file.url
     end
 
-    # 随笔以初次编辑日期归档。个人首页的最新投稿仍按上传日期排列。
+    # 随笔以初次编辑日期归档，项目和相册按上传日期排列。
     def essay_archive(rows)
       years = { "2027" => [], "2026" => [], "earlier" => [] }
       rows.each do |row|
@@ -138,7 +142,6 @@ module Jasper
     def add_pushes
       @push_assets = {}
       pushes = load_pushes
-      @data["recent_pushes"] = pushes.first(6)
       @data["albums"] = pushes.select { |p| p["section"] == "photography" } + @data.fetch("albums")
       %w[projects writings].each do |key|
         rows = @data["entries"].fetch(key)

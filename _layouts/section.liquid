@@ -22,11 +22,21 @@ layout: default
         </a>
       {% endfor %}
     </div>
-    {% if key == 'personal' and site.data.recent_pushes.size > 0 %}
-      <section class="latest-posts">
-        <h2>{{ page.t.recent_pushes }}</h2>
-        <div class="entries">{% for item in site.data.recent_pushes %}{% include post-row.liquid item=item %}{% endfor %}</div>
-      </section>
+    {% if key == 'personal' %}
+      {% comment %}在 _data/quotes.yml 中每行写一句。没有句子时整块隐藏。{% endcomment %}
+      {% assign lines = site.data.quotes | quote_lines: page.lang %}
+      {% if lines.size > 0 %}
+        <figure class="personal-quote" data-quotes="{{ lines | jsonify | escape }}" data-no-index>
+          <blockquote aria-live="polite" aria-atomic="true">{{ lines.first | escape }}</blockquote>
+          {% if lines.size > 1 %}
+            <button type="button" hidden aria-label="{{ page.t.next_quote }}" title="{{ page.t.next_quote }}">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10a8.15 8.15 0 0 0-14-3l-2 2m0-5v5h5M4 14a8.15 8.15 0 0 0 14 3l2-2m0 5v-5h-5"/>
+              </svg>
+            </button>
+          {% endif %}
+        </figure>
+      {% endif %}
     {% endif %}
   {% elsif key == 'not_found' %}
     <a class="accent" href="{{ page.links.home | relative_url }}">{{ page.t.go_home }} →</a>

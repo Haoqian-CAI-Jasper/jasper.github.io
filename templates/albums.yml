@@ -3,7 +3,7 @@
   published: false
   title: ["Album title", "相册标题", "相冊標題"]
   description: ["Description", "相册说明", "相冊說明"]
-  # location: ["Hong Kong", "香港", "香港"]  # 选填，常用地名也可直接写 "香港"
+  # location: ["Hong Kong", "香港", "香港"]  # 选填。也可只填一个地名，所有页面显示原文
   date: "YYYY-MM"
   tags: ["【主题】"]
   cover: /assets/photos/album/one.jpg

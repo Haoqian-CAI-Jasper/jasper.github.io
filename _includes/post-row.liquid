@@ -10,7 +10,9 @@
       <img class="post-cover" src="{{ rec.cover | relative_url }}" alt="{{ post_name | escape }}">
     {% endif %}
     <div class="post-heading">
-      {% if page.section == 'personal' %}<span class="post-kind">{{ page.t[rec.section] }}</span>{% endif %}
+      {% if rec.section == 'writings' %}
+        <span class="post-kind">{{ site.data.taxonomy.writings[rec.category] | local: page.lang | escape }}</span>
+      {% endif %}
       <h3>{{ post_name | escape }}</h3>
       {% include post-date.liquid item=rec %}
       {% if summary != '' %}<p>{{ summary | escape }}</p>{% endif %}

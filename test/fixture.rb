@@ -25,6 +25,7 @@ def save(dir, file, value)
 end
 
 %w[cv resources].each { |name| save(where, name, records(name)) }
+save(where, "quotes", ["", "  ", "测试摘句 A <tag> & B", "测试摘句 A <tag> & B", ["Sample line", "测试摘句二", "測試摘句二"]])
 save(where, "work", [
   { "employer" => ["QA Lab", "测试单位", "測試單位"], "role" => ["Assistant", "测试职位", "測試職位"], "start" => "2025-09" },
   { "employer" => "QA Studio", "role" => "Intern", "start" => "2024-01", "end" => "2024-07" }
@@ -78,6 +79,7 @@ File.write("#{where}/_projects/test.md", template("project.md").sub("featured: f
   text = template("writing.md").sub("【文章标题】", "QA Essay #{n}").sub("2026-01-01", "2025-01-0#{n}")
       .sub("# cover:", "cover:").sub("/assets/files/cover.jpg", "/assets/photos/album/two.jpg")
       .sub("tags: []", "tags: [sample, essay]")
+  text = text.sub("category: prose", ["", "category: poetry", "category: essays"][n - 1])
   text = text.sub("# edited_on: \"2025-12-31\"", "edited_on: \"2025-12-31\"\nuploaded_on: \"2028-05-01\"") if n == 3
   text += "\n\n## 测试小节\n\n固定原文 QA-searchable\n\n" + ("阅读进度测试。 " * 450)
   File.write("#{where}/_posts/2025-01-0#{n}-essay-#{n}.md", text)
@@ -102,6 +104,7 @@ end
 end
 { "autumn-note" => ["2027-09-12", "2027-01-01"], "spring-note" => ["2027-04-08", "2027-03-04"] }.each do |slug, dates|
   dir = push(where, slug, "section" => "writings", "pdf" => "document.pdf", "uploaded_on" => dates.first,
+             "category" => (slug == "spring-note" ? "prose" : "poetry"),
              "location" => (slug == "spring-note" ? "广州" : nil), "edited_on" => dates.last, "show_date" => "edited_on")
   cp("#{where}/assets/files/handout.pdf", dir + "/document.pdf")
 end

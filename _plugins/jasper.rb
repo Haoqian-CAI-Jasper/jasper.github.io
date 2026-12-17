@@ -25,6 +25,11 @@ module Jasper
       Jasper.local(value, lang)
     end
 
+    # 原文可在三个页面共用，也可为每个界面单独填写。
+    def quote_lines(values, lang)
+      Array(values).map { |line| Jasper.local(line, lang).to_s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }.reject(&:empty?).uniq
+    end
+
     def display_name(value)
       CGI.escapeHTML(value).sub(/([（(][^()（）]+[）)])\z/, '<em>\1</em>')
     end
@@ -161,9 +166,8 @@ module Jasper
         end
         items = docs.map do |doc|
           data = doc.data
-          # 旧随笔的主题分类不再参与列表、详情或相关推荐。
-          data["category"] = nil if section == "writings"
-          if section != "writings" && @data["taxonomy"].key?(section)
+          data["category"] = essay_category(data["category"]) if section == "writings"
+          if @data["taxonomy"].key?(section)
             raise "#{doc.path} 分类不存在" unless @data["taxonomy"][section].key?(data["category"])
           end
           row = data.slice("title", "description", "category", "featured", "tags", "course", "cover")

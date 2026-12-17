@@ -184,6 +184,24 @@
     });
   });
 
+  // 个人页只展示 _data/quotes.yml 中的一句。初次打开随机选取，换句时跳过当前句。
+  const quoteBox = one('[data-quotes]');
+  if (quoteBox) {
+    const lines = JSON.parse(quoteBox.dataset.quotes);
+    const quote = one('blockquote', quoteBox);
+    const next = one('button', quoteBox);
+    if (lines.length > 1 && next) {
+      let current = Math.floor(Math.random() * lines.length);
+      quote.textContent = lines[current];
+      next.hidden = false;
+      next.addEventListener('click', () => {
+        const offset = 1 + Math.floor(Math.random() * (lines.length - 1));
+        current = (current + offset) % lines.length;
+        quote.textContent = lines[current];
+      });
+    }
+  }
+
   const filters = one('[data-filters]');
   if (filters) {
     const entries = all('[data-category]');
@@ -202,7 +220,22 @@
   // 随笔按初次编辑年份归档，卡片上可另选展示上传日期。
   const essayFilters = one('[data-essay-filters]');
   if (essayFilters) {
-    const year = one('#category', essayFilters);
+    const year = one('#essay-year', essayFilters);
+    const genres = one('.essay-genres', essayFilters);
+    const choices = all('[data-genre]', genres);
+    let genre = '';
+    for (const button of choices) {
+      button.addEventListener('click', () => {
+        genre = button.dataset.genre === genre ? '' : button.dataset.genre;
+        for (const other of choices) {
+          const active = other.dataset.genre === genre;
+          other.setAttribute('aria-pressed', String(active));
+          if (active) other.title = genres.dataset.clearLabel;
+          else other.removeAttribute('title');
+        }
+        filterEssays();
+      });
+    }
     const tag = one('#tag', essayFilters);
     const groups = all('.essay-year').map(group => ({
       group,
@@ -214,11 +247,11 @@
       for (const {group, entries} of groups) {
         let count = 0;
         for (const {item, tags} of entries) {
-          item.hidden = Boolean(selected && !tags.includes(selected));
+          item.hidden = Boolean((genre && item.dataset.category !== genre) || (selected && !tags.includes(selected)));
           if (!item.hidden) count++;
         }
         one('.year-count span', group).textContent = count;
-        group.hidden = Boolean((year.value && group.dataset.year !== year.value) || (selected && count === 0));
+        group.hidden = Boolean((year.value && group.dataset.year !== year.value) || ((genre || selected) && count === 0));
         group.open = !group.hidden && (count > 0 || Boolean(year.value));
         if (!group.hidden) any = true;
       }

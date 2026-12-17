@@ -251,6 +251,20 @@ figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
 .rights {padding:24px 0;border-top:1px solid var(--line)}
 
 /* 随笔按上传年份排列，年份标题可用键盘折叠。 */
+[data-essay-filters] {align-items:flex-end;gap:16px 22px}
+.essay-genres {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,330px);gap:5px}
+.essay-genres button {position:relative;padding:9px 12px;min-height:42px;font-size:.96rem;line-height:1.4;
+  color:var(--body);border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.essay-genres button:hover {color:var(--accent);border-color:var(--accent)}
+.essay-genres button[aria-pressed="true"] {color:var(--accent);border-color:var(--accent);background:var(--wash);font-weight:600}
+.essay-genres button[aria-pressed="true"]::after {content:"";position:absolute;bottom:5px;left:calc(50% - 8px);
+  width:16px;height:2px;border-radius:2px;background:currentColor}
+@media(max-width:760px) {
+  [data-essay-filters] {gap:14px}
+  .essay-genres {width:100%}
+  [data-essay-filters] label {flex:1 1 104px;min-width:0}
+  [data-essay-filters] select {width:100%}
+}
 .essay-archive {border-bottom:1px solid var(--line)}
 .essay-year {border-top:1px solid var(--line)}
 .essay-year summary {display:flex;align-items:center;gap:16px;min-height:76px;list-style:none}
@@ -268,9 +282,20 @@ figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
   .essay-year summary {min-height:64px;gap:12px}
 }
 
-/* PDF 推送与个人栏目的时间列表 */
-.latest-posts {margin-top:clamp(40px,6vw,76px)}
-.latest-posts > h2 {margin-bottom:24px}
+/* 个人页的摘句 */
+.personal-quote {border-top:1px solid var(--line);position:relative;display:flex;justify-content:center;
+  align-items:center;margin-top:clamp(12px,2vw,30px);padding:clamp(34px,5vw,64px) 52px 0}
+.personal-quote blockquote {max-width:35em;min-width:0;white-space:pre-line;overflow-wrap:anywhere;text-align:center;
+  text-wrap:pretty;color:var(--ink);font:400 clamp(1.25rem,2.1vw,1.65rem)/1.9 var(--serif)}
+.personal-quote button {position:absolute;right:0;height:44px;width:44px;color:var(--soft);border-radius:50%}
+.personal-quote button:hover {background:var(--wash);color:var(--accent)}
+@media(max-width:680px) {
+  .personal-quote {padding:28px 0 0;flex-direction:column;gap:10px}
+  .personal-quote button {position:static}
+  .personal-quote blockquote {font-size:1.12rem}
+}
+
+/* PDF 推送列表 */
 .post-date {display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .92em;color:var(--soft);font-size:.91rem;
   font-variant-numeric:tabular-nums;margin:.7em 0 0;line-height:1.65}
 .post-date time {white-space:nowrap}

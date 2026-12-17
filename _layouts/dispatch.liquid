@@ -6,7 +6,7 @@ layout: default
 {% assign pdf_path = post.pdf | relative_url %}
 <article id="main" tabindex="-1" class="section document-post">
   <header class="section-head">
-    <a class="kicker" href="{{ page.links[page.section] | relative_url }}">{{ page.t[page.section] }}</a>
+    <a class="kicker" href="{{ page.links[page.section] | relative_url }}">{{ page.t[page.section] }}{% if page.section == 'writings' %} · {{ site.data.taxonomy.writings[post.category] | local: page.lang | escape }}{% endif %}</a>
     <h1>{{ page.title | escape }}</h1>
     {% include post-date.liquid item=post %}
     {% if summary != '' %}<p>{{ summary | escape }}</p>{% endif %}

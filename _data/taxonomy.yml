@@ -7,6 +7,10 @@ notes:
   ode: [Ordinary Differential Equations, 常微分方程, 常微分方程]
   pde: [Partial Differential Equations, 偏微分方程, 偏微分方程]
   others: [Others, 其他, 其他]
+writings:
+  prose: [Prose, 散文, 散文]
+  poetry: [Poetry, 诗词, 詩詞]
+  others: [Other, 其他, 其他]
 resources:
   books: [Textbooks, 教材, 教材]
   databases: [Websites and Databases, 学术网站与数据库, 學術網站與數據庫]
