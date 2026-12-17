@@ -250,6 +250,24 @@ figcaption .meta {margin:4px 0;gap:3px 12px}
 figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
 .rights {padding:24px 0;border-top:1px solid var(--line)}
 
+/* 随笔按上传年份排列，年份标题可用键盘折叠。 */
+.essay-archive {border-bottom:1px solid var(--line)}
+.essay-year {border-top:1px solid var(--line)}
+.essay-year summary {display:flex;align-items:center;gap:16px;min-height:76px;list-style:none}
+.essay-year summary::-webkit-details-marker {display:none}
+.year-title {font:500 clamp(1.55rem,2.5vw,2.05rem)/1.35 var(--serif);font-variant-numeric:lining-nums}
+.year-title:lang(zh) {font-size:clamp(1.35rem,2.1vw,1.72rem);font-weight:600}
+.year-count {margin-left:auto;color:var(--soft);font-size:.9rem;font-variant-numeric:tabular-nums}
+.essay-year summary .icon {width:18px;color:var(--accent)}
+.essay-year[open] summary .icon {transform:rotate(180deg)}
+.essay-year summary:hover .year-title {color:var(--accent)}
+.essay-year .entries {margin-left:clamp(0px,5vw,55px)}
+.year-empty {padding-bottom:24px;color:var(--soft);font-size:.94rem}
+@media(max-width:680px) {
+  .essay-year .entries {margin-left:0}
+  .essay-year summary {min-height:64px;gap:12px}
+}
+
 /* PDF 推送与个人栏目的时间列表 */
 .latest-posts {margin-top:clamp(40px,6vw,76px)}
 .latest-posts > h2 {margin-bottom:24px}

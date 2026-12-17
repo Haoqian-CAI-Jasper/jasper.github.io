@@ -199,6 +199,35 @@
     filters.addEventListener('change', filter);
     filter();
   }
+  // 年份来自构建时的上传日期，卡片上可另选展示初次编辑日期。
+  const essayFilters = one('[data-essay-filters]');
+  if (essayFilters) {
+    const year = one('#category', essayFilters);
+    const tag = one('#tag', essayFilters);
+    const groups = all('.essay-year').map(group => ({
+      group,
+      entries: all('.entry', group).map(item => ({item, tags:JSON.parse(item.dataset.tags || '[]') || []}))
+    }));
+    function filterEssays() {
+      const selected = tag?.value;
+      let any = false;
+      for (const {group, entries} of groups) {
+        let count = 0;
+        for (const {item, tags} of entries) {
+          item.hidden = Boolean(selected && !tags.includes(selected));
+          if (!item.hidden) count++;
+        }
+        one('.year-count span', group).textContent = count;
+        group.hidden = Boolean((year.value && group.dataset.year !== year.value) || (selected && count === 0));
+        group.open = !group.hidden && (count > 0 || Boolean(year.value));
+        if (!group.hidden) any = true;
+      }
+      one('[role=status]', essayFilters).hidden = any;
+    }
+    essayFilters.hidden = false;
+    essayFilters.addEventListener('change', filterEssays);
+    filterEssays();
+  }
   const views = all('[data-switch] button');
   views.forEach(button => button.addEventListener('click', () => {
     views.forEach(view => {

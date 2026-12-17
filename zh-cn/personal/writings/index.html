@@ -211,26 +211,58 @@
 
 
   
-    
-    <div class="filters" data-filters>
-      <label>分类
-        <select id="category">
-          <option value="">全部</option>
-          <option value="essays">随笔</option><option value="literature">文学</option><option value="reflections">思考</option><option value="travel">旅行</option><option value="life">生活</option><option value="poetry">诗词</option><option value="reviews">评论</option><option value="others">其他</option>
-        </select>
-      </label>
+
+<div class="filters" data-essay-filters data-no-index hidden>
+  <label>上传年份
+    <select id="category">
+      <option value="">全部</option>
       
-      <p hidden role="status">未找到匹配内容</p>
-    </div>
+        <option value="2027">2027年</option>
+      
+        <option value="2026">2026年</option>
+      
+        <option value="earlier">更早</option>
+      
+    </select>
+  </label>
   
+  <p hidden role="status">未找到匹配内容</p>
+</div>
+<div class="essay-archive">
   
-  <div class="entries">
-    
+    <details class="essay-year" data-year="2027">
+      <summary>
+        <span class="year-title">2027年</span>
+        <span class="year-count" data-no-index><span>0</span> 篇</span>
+        <svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="m6 9 6 6 6-6"/>
+
+</svg>
+
+      </summary>
+      
+        <p class="year-empty" data-no-index>暂无随笔</p>
+      
+    </details>
+  
+    <details class="essay-year" data-year="2026" open>
+      <summary>
+        <span class="year-title">2026年</span>
+        <span class="year-count" data-no-index><span>2</span> 篇</span>
+        <svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="m6 9 6 6 6-6"/>
+
+</svg>
+
+      </summary>
+      
+        <div class="entries">
+          
   
 
 
 
-<article class="entry post-row" data-category="essays" data-tags="[]">
+<article class="entry post-row" data-category="" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/zh-cn/personal/writings/essay-20261217-626b648d/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
@@ -258,7 +290,7 @@
 
 
 
-<article class="entry post-row" data-category="essays" data-tags="[]">
+<article class="entry post-row" data-category="" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/zh-cn/personal/writings/essay-20261217-301f74f8/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
@@ -282,7 +314,27 @@
 
 
 
-  </div>
+        </div>
+      
+    </details>
+  
+    <details class="essay-year" data-year="earlier">
+      <summary>
+        <span class="year-title">更早</span>
+        <span class="year-count" data-no-index><span>0</span> 篇</span>
+        <svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="m6 9 6 6 6-6"/>
+
+</svg>
+
+      </summary>
+      
+        <p class="year-empty" data-no-index>暂无随笔</p>
+      
+    </details>
+  
+</div>
+
 
 
   
@@ -297,7 +349,7 @@
     <footer class="colophon">
   <div class="foot-in">
     <span>© 2026 蔡浩谦（Jasper）</span>
-    <span>最后更新 <time datetime="2026-12-17T12:19:36+08:00">2026年12月17日</time></span>
+    <span>最后更新 <time datetime="2026-12-17T14:41:09+08:00">2026年12月17日</time></span>
   </div>
 </footer>
 <dialog id="search" aria-label="搜索" data-loading="正在加载…" data-error="搜索索引加载失败，请重试。" data-empty="未找到匹配内容">
