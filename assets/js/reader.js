@@ -81,7 +81,7 @@
     photo.src = thumbnail.currentSrc || thumbnail.src;
     hd.href = a.href;
     const caption = a.closest('figure')?.querySelector('figcaption');
-    one('.caption', viewer).textContent = caption ? caption.innerText : thumbnail.alt;
+    one('.caption', viewer).textContent = caption?.innerText.trim() || thumbnail.alt;
     one('.counter', viewer).textContent = (current + 1) + ' / ' + group.length;
     prev.disabled = next.disabled = group.length < 2;
     if (hd.href !== photo.src) {
