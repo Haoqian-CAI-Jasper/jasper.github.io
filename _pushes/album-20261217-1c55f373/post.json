@@ -1,0 +1,82 @@
+{
+  "published": true,
+  "section": "photography",
+  "title": "旅途 · 广州",
+  "edited_on": "2025-09-07",
+  "uploaded_on": "2026-12-17",
+  "show_date": "edited_on",
+  "description": "",
+  "location": [
+    "China·GuangZhou",
+    "中国·广州",
+    "中國·廣州"
+  ],
+  "afterword": "",
+  "photos": [
+    {
+      "src": "photo-001.jpg",
+      "caption": "封面，由ChatGPT生成",
+      "alt": "封面，由ChatGPT生成"
+    },
+    {
+      "src": "photo-002.jpg",
+      "caption": "2025 09 07",
+      "alt": "拍摄于广州塔上",
+      "hd": "photo-002-hd.jpg"
+    },
+    {
+      "src": "photo-003.jpg",
+      "caption": "2025 09 07",
+      "alt": "拍摄于广州塔上",
+      "hd": "photo-003-hd.jpg"
+    },
+    {
+      "src": "photo-004.jpg",
+      "caption": "2025 09 07",
+      "alt": "拍摄于广州塔上",
+      "hd": "photo-004-hd.jpg"
+    },
+    {
+      "src": "photo-005.jpg",
+      "caption": "2025 10 01",
+      "alt": "拍摄于广州大道",
+      "hd": "photo-005-hd.jpg"
+    },
+    {
+      "src": "photo-006.jpg",
+      "caption": "2026 01 01",
+      "alt": "拍摄于珠江江岸",
+      "hd": "photo-006-hd.jpg"
+    },
+    {
+      "src": "photo-007.jpg",
+      "caption": "2026 01 12",
+      "alt": "拍摄于越秀公园",
+      "hd": "photo-007-hd.jpg"
+    },
+    {
+      "src": "photo-008.jpg",
+      "caption": "2026 01 12",
+      "alt": "拍摄于中山纪念堂",
+      "hd": "photo-008-hd.jpg"
+    },
+    {
+      "src": "photo-009.jpg",
+      "caption": "2026 03 22",
+      "alt": "拍摄于白云山上",
+      "hd": "photo-009-hd.jpg"
+    },
+    {
+      "src": "photo-010.jpg",
+      "caption": "2026 07 03",
+      "alt": "拍摄于圣心大教堂",
+      "hd": "photo-010-hd.jpg"
+    },
+    {
+      "src": "photo-011.jpg",
+      "caption": "2026 07 03",
+      "alt": "拍摄于圣心大教堂",
+      "hd": "photo-011-hd.jpg"
+    }
+  ]
+}
