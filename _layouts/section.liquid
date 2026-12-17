@@ -3,7 +3,8 @@ layout: default
 ---
 {% assign key = page.section %}
 {% assign group = site.data.navigation[key] %}
-<div id="main" tabindex="-1" class="section {{ key }}">
+{% comment %}个人页使用独立类名，避免已缓存的旧版横幅样式命中标题。{% endcomment %}
+<div id="main" tabindex="-1" class="section {% if key == 'personal' %}personal-index{% else %}{{ key }}{% endif %}">
   <header class="section-head">
     {% if page.parent %}<a class="kicker" href="{{ page.links[page.parent] | relative_url }}">{{ page.t[page.parent] }}</a>{% endif %}
     <h1>{{ page.title | escape }}</h1>

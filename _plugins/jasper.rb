@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require "nokogiri"
+require "digest/sha2"
 require "json"
 require "cgi"
 require "date"
@@ -83,6 +84,8 @@ module Jasper
       @nav = @data.fetch("navigation")
       @profile = @data.fetch("profile")
       @data["languages"] = LANGS
+      # 内容变化时更新样式表地址，让回访者立即加载新版本。
+      @data["jasper_css_version"] = Digest::SHA256.file(site.in_source_dir("assets/css/jasper.css")).hexdigest[0, 16]
       @data["top"] = %w[home academics personal teaching cv]
       @parents = {}
       @nav.each { |key, item| Array(item["children"]).each { |child| @parents[child] = key } }

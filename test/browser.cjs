@@ -139,13 +139,25 @@ async function run(name, url) {
       await click('#primary a[href$="/personal/"]');
       await expect(loc('#primary .active > a')).toHaveAttribute('aria-current','page');
       await expect(loc('.portals a')).toHaveCount(4);
-      await expect(loc('.personal .section-head img')).toHaveCount(0);
-      await expect(loc('.personal .section-head')).toHaveCSS('background-image','none');
-      await expect(loc('.personal .section-head')).toHaveCSS('min-height','0px');
+      await expect(loc('link[rel="stylesheet"][href*="/assets/css/jasper.css"]')).toHaveAttribute('href', /jasper[.]css[?]v=[a-f0-9]{16}$/);
+      const personalHeading = loc('#main.personal-index > .section-head');
+      await expect(personalHeading).toBeVisible();
+      await expect(personalHeading.locator('img')).toHaveCount(0);
+      // 模拟浏览器仍在使用曾给个人页添加横幅的样式表。
+      const legacyStyle = await page.addStyleTag({content:'.personal .section-head{min-height:369px!important}.personal .section-head::before{content:"old"!important}'});
+      await expect(personalHeading).toHaveCSS('background-image','none');
+      await expect(personalHeading).toHaveCSS('min-height','0px');
+      assert.deepEqual(await personalHeading.evaluate(h => ['::before','::after'].map(p => getComputedStyle(h,p).content)), ['none','none']);
+      await legacyStyle.evaluate(style => style.remove());
       await expect(loc('.portals .ordinal')).toHaveText(['01','02','03','04']);
       await click('.portals a[href$="/personal/photography/"]');
       await expect(loc('h1')).toHaveText('Photo Albums');
-      await expect(loc('.empty')).toBeVisible();
+      if (await loc('#albums').count()) {
+        await expect(loc('#albums a.entry').first()).toBeVisible();
+        await expect.poll(() => loc('#albums img').first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      } else {
+        await expect(loc('.empty')).toBeVisible();
+      }
       await click('#menu');
       await click('#primary .nav-item.active > a[href$="/personal/"]');
       await expect(loc('.portals a')).toHaveCount(4);
@@ -157,7 +169,7 @@ async function run(name, url) {
       await key('Escape');
       await expect(loc('#search')).toBeHidden();
       await go('/zh-cn/personal/');
-      await expect(loc('.personal .post-row, .latest-posts')).toHaveCount(0);
+      await expect(loc('.personal-index .post-row, .latest-posts')).toHaveCount(0);
       await expect(loc('.personal-quote h2')).toHaveCount(0);
       await layout(768);
       await click('#theme');
@@ -282,7 +294,7 @@ async function run(name, url) {
       await layout(1280);
       await audit();
       await go('/zh-cn/personal/');
-      await expect(loc('.personal .post-row, .latest-posts')).toHaveCount(0);
+      await expect(loc('.personal-index .post-row, .latest-posts')).toHaveCount(0);
       await expect(loc('.portals + .personal-quote')).toHaveCount(1);
       await expect(loc('.personal-quote :is(h2,h3,figcaption)')).toHaveCount(0);
       const quote = loc('.personal-quote blockquote');
