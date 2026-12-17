@@ -209,8 +209,17 @@
   
 
 <div class="filters" data-essay-filters data-no-index hidden>
+  <div class="essay-genres" role="group" aria-label="Category" data-clear-label="Click again to clear the category">
+    
+      <button type="button" data-genre="prose" aria-pressed="false" aria-controls="essay-list">Prose</button>
+    
+      <button type="button" data-genre="poetry" aria-pressed="false" aria-controls="essay-list">Poetry</button>
+    
+      <button type="button" data-genre="others" aria-pressed="false" aria-controls="essay-list">Other</button>
+    
+  </div>
   <label>Year first edited
-    <select id="category">
+    <select id="essay-year">
       <option value="">All</option>
       
         <option value="2027">2027</option>
@@ -224,7 +233,7 @@
   
   <p hidden role="status">No results found</p>
 </div>
-<div class="essay-archive">
+<div class="essay-archive" id="essay-list">
   
     <details class="essay-year" data-year="2027">
       <summary>
@@ -258,12 +267,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="others" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20261023-f22de7dc/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Other</span>
       
       <h3>水调歌头·落花翻作雨</h3>
       <div class="post-date"><time datetime="2026-10-23">2026-10-23</time></div>
@@ -286,12 +297,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="prose" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20260705-626b648d/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Prose</span>
       
       <h3>泡面</h3>
       <div class="post-date"><time datetime="2026-07-05">2026-07-05</time> <span>China·ShenZhen</span></div>
@@ -314,12 +327,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="others" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20260604-bc249e36/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Other</span>
       
       <h3>坟</h3>
       <div class="post-date"><time datetime="2026-06-04">2026-06-04</time></div>
@@ -359,12 +374,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="prose" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20251231-301f74f8/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Prose</span>
       
       <h3>2025年度总结</h3>
       <div class="post-date"><time datetime="2025-12-31">2025-12-31</time> <span>HongKong</span></div>
@@ -387,12 +404,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="others" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20251107-1dad122a/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Other</span>
       
       <h3>沁园春·次韵</h3>
       <div class="post-date"><time datetime="2025-11-07">2025-11-07</time></div>
@@ -415,12 +434,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="others" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20250730-94c97826/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Other</span>
       
       <h3>水调歌头·老龙头观海</h3>
       <div class="post-date"><time datetime="2025-07-30">2025-07-30</time></div>
@@ -443,12 +464,14 @@
 
 
 
-<article class="entry post-row" data-category="" data-tags="[]">
+<article class="entry post-row" data-category="others" data-tags="[]">
   <a class="post-link" href="/jasper.github.io/personal/writings/essay-20250502-6e79b92b/">
     
       <span class="pdf-mark" aria-hidden="true">PDF</span>
     
     <div class="post-heading">
+      
+        <span class="post-kind">Other</span>
       
       <h3>水调歌头·无语对明月</h3>
       <div class="post-date"><time datetime="2025-05-02">2025-05-02</time></div>
@@ -487,7 +510,7 @@
     <footer class="colophon">
   <div class="foot-in">
     <span>© 2026 Haoqian Cai (Jasper)</span>
-    <span>Last updated <time datetime="2026-12-17T15:18:09+08:00">Dec 17, 2026</time></span>
+    <span>Last updated <time datetime="2026-12-17T15:37:18+08:00">Dec 17, 2026</time></span>
   </div>
 </footer>
 <dialog id="search" aria-label="Search" data-loading="Loading…" data-error="Could not load the search index. Please try again." data-empty="No results found">
