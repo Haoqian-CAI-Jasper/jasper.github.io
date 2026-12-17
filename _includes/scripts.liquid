@@ -1,4 +1,4 @@
-<script defer src="{{ '/assets/js/jasper.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/jasper.js' | relative_url }}?v={{ site.data.jasper_js_version }}"></script>
 {% if page.original_lang or page.section == 'photography' %}
   <script defer src="{{ '/assets/js/reader.js' | relative_url }}"></script>
 {% endif %}

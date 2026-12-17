@@ -27,8 +27,8 @@ overrides:
     gem_version: 1.0.15
     upstream_path: _includes/scripts.liquid
     upstream_sha256: dbb92b179ff48952669a752a88053ed3981b3613393dd45d26291324253e661f
-    local_sha256: c72527324ef251af20d380b7eee6caf1fd68073a5eff60c0d033a2040e86842f
-    acknowledged_at: '2026-12-16'
+    local_sha256: 551ded10ed9c5cafff56f2e827dd0a0f76332b333afa09d120e07a241267829e
+    acknowledged_at: '2026-12-17'
   _layouts/about.liquid:
     owner: al_folio_core
     gem_version: 1.0.15

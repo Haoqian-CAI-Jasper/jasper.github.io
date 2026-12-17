@@ -171,6 +171,17 @@ async function run(name, url) {
       await go('/zh-cn/personal/');
       await expect(loc('.personal-index .post-row, .latest-posts')).toHaveCount(0);
       await expect(loc('.personal-quote h2')).toHaveCount(0);
+      const entryTypography = () => loc('.portals h2').evaluateAll(items => items.map(item => {
+        const style = getComputedStyle(item);
+        return [style.fontFamily,style.fontSize,style.fontWeight,style.lineHeight];
+      }));
+      for (const width of [1366,390]) {
+        await layout(width);
+        const personal = await entryTypography();
+        await go('/zh-cn/academics/');
+        assert.deepEqual(await entryTypography(),personal);
+        await go('/zh-cn/personal/');
+      }
       await layout(768);
       await click('#theme');
       await audit();
@@ -298,7 +309,13 @@ async function run(name, url) {
       await expect(loc('.portals + .personal-quote')).toHaveCount(1);
       await expect(loc('.personal-quote :is(h2,h3,figcaption)')).toHaveCount(0);
       const quote = loc('.personal-quote blockquote');
-      const nextQuote = loc('.personal-quote button');
+      const nextQuote = loc('[data-quote-next]');
+      const toggleQuotes = loc('[data-quote-toggle]');
+      if (await toggleQuotes.isVisible()) {
+        await expect(toggleQuotes).toHaveAccessibleName('暂停自动换句');
+        await toggleQuotes.click();
+        await expect(toggleQuotes).toHaveAccessibleName('继续自动换句');
+      }
       await expect(nextQuote).toHaveAccessibleName('换一句');
       const shown = await quote.innerText();
       assert.ok(['测试摘句 A <tag> & B','测试摘句二'].includes(shown));
@@ -307,6 +324,7 @@ async function run(name, url) {
       await expect(quote.locator('tag')).toHaveCount(0);
       await nextQuote.press('Enter');
       await expect(quote).toHaveText(shown);
+      if (await toggleQuotes.isVisible()) await toggleQuotes.click();
       await layout(320);
       await layout(1280);
       await audit();

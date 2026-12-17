@@ -84,8 +84,9 @@ module Jasper
       @nav = @data.fetch("navigation")
       @profile = @data.fetch("profile")
       @data["languages"] = LANGS
-      # 内容变化时更新样式表地址，让回访者立即加载新版本。
+      # 样式和脚本按内容分别更新地址，避免旧缓存影响显示或交互。
       @data["jasper_css_version"] = Digest::SHA256.file(site.in_source_dir("assets/css/jasper.css")).hexdigest[0, 16]
+      @data["jasper_js_version"] = Digest::SHA256.file(site.in_source_dir("assets/js/jasper.js")).hexdigest[0, 16]
       @data["top"] = %w[home academics personal teaching cv]
       @parents = {}
       @nav.each { |key, item| Array(item["children"]).each { |child| @parents[child] = key } }

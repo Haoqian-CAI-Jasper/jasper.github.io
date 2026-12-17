@@ -10,7 +10,8 @@ layout: default
     <h1>{{ page.title | escape }}</h1>
   </header>
   {% if group.children %}
-    <div class="portals">
+    {% assign display = site.data.display %}
+    <div class="portals" style="--entry-size:{{ display.entry_size | default: 26 | divided_by: 16.0 }}rem;--entry-size-mobile:{{ display.entry_size_mobile | default: 21 | divided_by: 16.0 }}rem">
       {% for child in group.children %}
         {% assign symbol = site.data.navigation[child].icon %}
         <a href="{{ page.links[child] | relative_url }}">
@@ -24,14 +25,24 @@ layout: default
       {% comment %}在 _data/quotes.yml 中每行写一句。没有句子时整块隐藏。{% endcomment %}
       {% assign lines = site.data.quotes | quote_lines: page.lang %}
       {% if lines.size > 0 %}
-        <figure class="personal-quote" data-quotes="{{ lines | jsonify | escape }}" data-no-index>
-          <blockquote aria-live="polite" aria-atomic="true">{{ lines.first | escape }}</blockquote>
+        <figure class="personal-quote" data-quotes="{{ lines | jsonify | escape }}" data-no-index
+                data-seconds="{{ display.quote_seconds | default: 20 | plus: 0 }}"
+                style="--quote-size:{{ display.quote_size | default: 20 | divided_by: 16.0 }}rem;--quote-size-mobile:{{ display.quote_size_mobile | default: 16 | divided_by: 16.0 }}rem">
+          <blockquote aria-live="off" aria-atomic="true">{{ lines.first | escape }}</blockquote>
           {% if lines.size > 1 %}
-            <button type="button" hidden aria-label="{{ page.t.next_quote }}" title="{{ page.t.next_quote }}">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 10a8.15 8.15 0 0 0-14-3l-2 2m0-5v5h5M4 14a8.15 8.15 0 0 0 14 3l2-2m0 5v-5h-5"/>
-              </svg>
-            </button>
+            <div class="quote-controls" hidden>
+              <button type="button" data-quote-toggle hidden data-pause="{{ page.t.pause_quotes | escape }}" data-resume="{{ page.t.resume_quotes | escape }}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path data-pause-icon d="M8 5v14M16 5v14"/>
+                  <path data-play-icon d="M6 4l13 8-13 8Z"/>
+                </svg>
+              </button>
+              <button type="button" data-quote-next aria-label="{{ page.t.next_quote | escape }}" title="{{ page.t.next_quote | escape }}">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10a8.15 8.15 0 0 0-14-3l-2 2m0-5v5h5M4 14a8.15 8.15 0 0 0 14 3l2-2m0 5v-5h-5"/>
+                </svg>
+              </button>
+            </div>
           {% endif %}
         </figure>
       {% endif %}

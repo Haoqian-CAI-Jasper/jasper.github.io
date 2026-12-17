@@ -187,21 +187,56 @@
     });
   });
 
-  // 个人页只展示 _data/quotes.yml 中的一句。初次打开随机选取，换句时跳过当前句。
+  // 句子在 _data/quotes.yml，自动切换的秒数在 _data/display.yml。
   const quoteBox = one('[data-quotes]');
   if (quoteBox) {
     const lines = JSON.parse(quoteBox.dataset.quotes);
-    const quote = one('blockquote', quoteBox);
-    const next = one('button', quoteBox);
-    if (lines.length > 1 && next) {
+    const controls = one('.quote-controls', quoteBox);
+    if (lines.length > 1 && controls) {
+      const quote = one('blockquote', quoteBox);
+      const toggle = one('[data-quote-toggle]', controls);
+      const next = one('[data-quote-next]', controls);
+      const delay = Number(quoteBox.dataset.seconds) * 1000;
+      const automatic = delay >= 1000 && delay <= 2147483647;
       let current = Math.floor(Math.random() * lines.length);
+      let paused = false;
+      let timer;
       quote.textContent = lines[current];
-      next.hidden = false;
-      next.addEventListener('click', () => {
+      controls.hidden = false;
+
+      function schedule() {
+        clearTimeout(timer);
+        if (automatic && !paused && !document.hidden) {
+          timer = setTimeout(() => changeQuote(false), delay);
+        }
+      }
+      function changeQuote(manual) {
+        // 从当前句以外的所有句子中等概率抽取，自动与手动切换都不会连续重复。
         const offset = 1 + Math.floor(Math.random() * (lines.length - 1));
         current = (current + offset) % lines.length;
+        quote.setAttribute('aria-live', manual ? 'polite' : 'off');
         quote.textContent = lines[current];
-      });
+        schedule();
+      }
+      next.addEventListener('click', () => changeQuote(true));
+      if (automatic) {
+        function syncToggle() {
+          toggle.classList.toggle('paused', paused);
+          toggle.title = paused ? toggle.dataset.resume : toggle.dataset.pause;
+          toggle.setAttribute('aria-label', toggle.title);
+        }
+        toggle.hidden = false;
+        syncToggle();
+        toggle.addEventListener('click', () => {
+          paused = !paused;
+          syncToggle();
+          schedule();
+        });
+        document.addEventListener('visibilitychange', schedule);
+        window.addEventListener('pagehide', () => clearTimeout(timer));
+        window.addEventListener('pageshow', event => { if (event.persisted) schedule(); });
+        schedule();
+      }
     }
   }
 
