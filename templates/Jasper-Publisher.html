@@ -87,7 +87,6 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 <button type="button" data-section="writings" aria-pressed="false">随笔</button>
 <button type="button" data-section="photography" aria-pressed="false">相册</button>
 </div>
-<label id="categoryRow" hidden>随笔分类<select id="category"><option value="essays">随笔</option><option value="literature">文学</option><option value="reflections">思考</option><option value="travel">旅行</option><option value="life">生活</option><option value="poetry">诗词</option><option value="reviews">评论</option><option value="others">其他</option></select></label>
 <label>标题<input id="title" required placeholder="给这次投稿起个名字" autocomplete="off"></label>
 <label>公开地点<input id="location" required placeholder="例如 深圳" autocomplete="off"></label>
 <label>简短介绍<span class="optional">选填</span><textarea id="description" rows="2" placeholder="显示在列表和阅读页的开头"></textarea></label>
@@ -103,6 +102,7 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 </div>
 <label>对外展示<select id="showdate"><option value="uploaded_on">上传日期 ＋ 地点</option><option value="edited_on">初次编辑日期 ＋ 地点</option></select></label>
 </div>
+<p class="hint" id="essayYear" hidden></p>
 <p class="hint">按上传日期倒序排列。填写未来日期不会延迟发布。两个日期都会保存在源码中。</p>
 </section>
 <section>
@@ -181,7 +181,6 @@ function changeSection(key) {
     button.setAttribute('aria-pressed',String(button.dataset.section===key));
   });
   $('featureRow').hidden=key!=='projects';
-  $('categoryRow').hidden=key!=='writings';
   const photos=key==='photography';
   $('fileTitle').textContent=photos?'照片与配文':'PDF 文件';
   $('pdfarea').hidden=$('doc-preview').hidden=photos;
@@ -192,6 +191,9 @@ function changeSection(key) {
   preview();
 }
 function preview() {
+  const year=text('uploaded').slice(0,4);
+  $('essayYear').hidden=section!=='writings'||!year;
+  $('essayYear').textContent='这篇随笔归入“'+(Number(year)<2026?'更早':year+'年')+'”。更改对外展示的日期不会改变归档年份。';
   $('over').textContent=titles[section];
   $('heading').textContent=text('title')||'未命名'+titles[section];
   $('stamp').textContent=(text('showdate')==='uploaded_on'?text('uploaded'):text('edited'))+' '+(text('location')||'地点');
@@ -324,7 +326,7 @@ $('folder').onchange=async e=>{
     pictures=imported;setPDF(gallery?null:find(rec.pdf));
     for(const [id,key] of Object.entries({title:'title',location:'location',description:'description',afterword:'afterword',edited:'edited_on',uploaded:'uploaded_on'}))$(id).value=rec[key]||'';
     $('showdate').value=rec.show_date||'uploaded_on';
-    $('category').value=rec.category||'essays';$('featured').checked=!!rec.featured;
+    $('featured').checked=!!rec.featured;
     slugAuto=false;$('slug').value=slug;
     changeSection(rec.section);paintPhotos();
     status('已打开 '+slug+'。替换原稿时，请用新文件夹整体替换同名文件夹。');
@@ -414,7 +416,6 @@ form.onsubmit=async e=>{
       await checkPDF(pdf);
       rec.pdf='document.pdf';entries.push([root+rec.pdf,pdf]);
       if(section==='projects')rec.featured=$('featured').checked;
-      if(section==='writings')rec.category=text('category');
     }
     entries.push([root+'post.json',new Blob([JSON.stringify(rec,null,2)+'\n'],{type:'application/json'})]);
     status('正在生成投稿包…');

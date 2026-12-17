@@ -63,6 +63,9 @@ async function run(name, url) {
       await expect(loc('html')).toHaveAttribute('lang','en');
       await expect(loc('html')).toHaveAttribute('data-theme','dark');
       await expect(loc('h1')).toHaveText('Haoqian Cai (Jasper)');
+      await expect(loc('.profile-row:has(#education) + .profile-row #work')).toHaveText('Work Experience');
+      if (await loc('.work-list').count()) await expect(loc('.work-list tr').first()).toBeVisible();
+      else await expect(loc('#work + p')).toHaveText('Coming Soon');
       assert.ok(await loc('.portrait img').evaluate(img => img.naturalWidth > 0));
       await expect(loc('.contact a[href^="mailto:"]')).toHaveAttribute('href','mailto:caihaoqian1112@gmail.com');
       const socialHosts = new Set(['www.youtube.com', 'space.bilibili.com', 'www.xiaohongshu.com', 'www.zhihu.com', 'x.com', 'www.instagram.com', 'www.facebook.com']);
@@ -147,6 +150,15 @@ async function run(name, url) {
       await layout(1200);
       await expect(loc('html')).toHaveAttribute('data-theme','dark');
       await expect(loc('h1')).toHaveText('蔡浩謙（Jasper）');
+      await expect(loc('#work')).toHaveText('工作經歷');
+      await go('/zh-hant/personal/writings/');
+      assert.deepEqual((await loc('.year-title').allTextContents()).slice(-3), ['2027年','2026年','更早']);
+      if (!(await loc('.essay-year .entry').count())) {
+        await expect(loc('.year-count span')).toHaveText(['0','0','0']);
+        await loc('#category').selectOption('earlier');
+        await expect(loc('.year-empty:visible')).toHaveText('暫無隨筆');
+      }
+      await layout(320);
       await go('/cv/');
       await expect(loc('.empty')).toBeVisible();
     } else {
@@ -252,13 +264,36 @@ async function run(name, url) {
       await layout(1280);
       await audit();
       await go('/zh-cn/personal/');
-      await expect(loc('.latest-posts .post-row')).toHaveCount(3);
-      await expect(loc('.latest-posts .post-row').first()).toContainText('测试图集');
+      await expect(loc('.latest-posts .post-row')).toHaveCount(5);
+      await expect(loc('.latest-posts .post-row').first()).toContainText('QA autumn-note');
+      await go('/zh-cn/');
+      await expect(loc('#work')).toHaveText('工作经历');
+      await expect(loc('.work-list th')).toHaveText(['测试单位', 'QA Studio']);
+      await expect(loc('.work-list tr').first()).toContainText('测试职位');
+      await expect(loc('.work-list tr').first()).toContainText('至今');
+      await expect(loc('.work-list tr').last()).not.toContainText('至今');
+      await layout(320);
       await go('/zh-cn/personal/writings/');
-      await loc('#category').selectOption('travel');
+      await expect(loc('.year-title')).toHaveText(['2027年','2026年','更早']);
+      await expect(loc('.year-count span')).toHaveText(['2','1','3']);
+      await expect(loc('[data-year="2027"] h3')).toHaveText(['QA autumn-note','QA spring-note']);
+      await expect(loc('[data-year="earlier"] h3')).toHaveText(['QA Essay 3','QA Essay 2','QA Essay 1']);
+      await layout(320);
+      await layout(1280);
+      await audit();
+      await click('[data-year="2027"] summary');
+      await expect(loc('.entry:visible')).toHaveCount(4);
+      await loc('#category').selectOption('2027');
+      await expect(loc('.entry:visible')).toHaveCount(2);
+      await loc('#tag').selectOption('essay');
+      await expect(loc('.filters [role=status]')).toBeVisible();
+      await loc('#category').selectOption('');
+      await expect(loc('.essay-year:visible .year-title')).toHaveText('更早');
+      await loc('#tag').selectOption('');
+      await loc('#category').selectOption('2026');
       await expect(loc('.entry:visible')).toHaveCount(1);
-      await expect(loc('.post-row .post-date')).toHaveText('2024-07-02 港湾');
-      await click('.post-link');
+      await expect(loc('.essay-year:visible .post-date')).toHaveText('2024-07-02 港湾');
+      await click('.post-link:visible');
       await expect(loc('.pdf-paper canvas')).toBeVisible();
       await expect(loc('.page-count')).toHaveText('/ 2');
       await expect(loc('[data-prev]')).toBeDisabled();

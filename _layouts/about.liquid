@@ -77,6 +77,33 @@ layout: default
       {% else %}<p>{{ page.t.soon }}</p>{% endif %}
     </section>
     <section class="profile-row">
+      <h2 id="work">{% include icon.liquid name="work" %}{{ page.t.work }}</h2>
+      {% if site.data.work.size > 0 %}
+        <div class="education-list work-list" role="region" aria-labelledby="work" tabindex="0">
+          <table aria-labelledby="work">
+            <tbody>
+              {% for job in site.data.work %}
+                <tr class="degree">
+                  <th scope="row">{{ job.employer | local: page.lang | escape }}</th>
+                  <td>{{ job.role | local: page.lang | escape }}</td>
+                  <td class="dates">
+                    <span class="date-range">
+                      {% include icon.liquid name="calendar" %}
+                      {% include education-month.liquid month=job.start %}
+                      <span>–</span>
+                      {% if job.end and job.end != '' %}
+                        {% include education-month.liquid month=job.end %}
+                      {% else %}{{ page.t.present }}{% endif %}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}<p>{{ page.t.soon }}</p>{% endif %}
+    </section>
+    <section class="profile-row">
       <h2>{% include icon.liquid name="book" %}{{ page.t.interests }}</h2>
       <p>{% if page.profile.interests %}{{ page.profile.interests | escape }}{% else %}{{ page.t.soon }}{% endif %}</p>
     </section>

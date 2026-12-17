@@ -77,10 +77,6 @@ module Jasper
         row["cover"] = row["photos"].first["src"]
       else
         row["pdf"] = push_file(root, slug, raw["pdf"], :pdf)
-        if section == "writings"
-          row["category"] = raw.fetch("category", "essays")
-          raise "随笔分类不存在" unless @data["taxonomy"]["writings"].key?(row["category"])
-        end
       end
       row
     end
@@ -111,6 +107,17 @@ module Jasper
       file.url
     end
 
+    # 先开放 2027、2026 两个年份。只在出现更晚的投稿时增加对应年份。
+    def essay_archive(rows)
+      years = { "2027" => [], "2026" => [], "earlier" => [] }
+      rows.each do |row|
+        year = row.fetch("uploaded_on")[0, 4]
+        key = year < "2026" ? "earlier" : year
+        (years[key] ||= []) << row
+      end
+      years.keys.sort_by(&:to_i).reverse.map { |key| { "key" => key, "entries" => years[key] } }
+    end
+
     def add_pushes
       @push_assets = {}
       pushes = load_pushes
@@ -127,6 +134,7 @@ module Jasper
           [r["uploaded_on"] || r["date"].strftime("%F"), r["route"]]
         end.reverse
       end
+      @data["essay_archive"] = essay_archive(@data["entries"].fetch("writings"))
     end
   end
 end

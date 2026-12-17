@@ -25,6 +25,10 @@ def save(dir, file, value)
 end
 
 %w[cv resources].each { |name| save(where, name, records(name)) }
+save(where, "work", [
+  { "employer" => ["QA Lab", "测试单位", "測試單位"], "role" => ["Assistant", "测试职位", "測試職位"], "start" => "2025-09" },
+  { "employer" => "QA Studio", "role" => "Intern", "start" => "2024-01", "end" => "2024-07" }
+])
 courses = records("courses")
 save(where, "courses", courses + [courses.first.merge("slug" => "previous", "status" => "archive")])
 albums = records("albums")
@@ -89,7 +93,13 @@ def push(where, slug, fields)
 end
 %w[projects writings].each do |section|
   dir = push(where, "pdf-#{section}", "section" => section, "pdf" => "document.pdf", "show_date" => "edited_on",
+             "uploaded_on" => (section == "writings" ? "2026-12-06" : "2025-08-09"),
              "featured" => section == "projects", "category" => "travel", "description" => "QA PDF")
+  cp("#{where}/assets/files/handout.pdf", dir + "/document.pdf")
+end
+{ "autumn-note" => ["2027-09-12", "2023-03-04"], "spring-note" => ["2027-01-03", "2027-01-01"] }.each do |slug, dates|
+  dir = push(where, slug, "section" => "writings", "pdf" => "document.pdf", "uploaded_on" => dates.first,
+             "edited_on" => dates.last, "show_date" => "edited_on")
   cp("#{where}/assets/files/handout.pdf", dir + "/document.pdf")
 end
 dir = push(where, "photo-test", "section" => "photography", "uploaded_on" => "2025-09-28",

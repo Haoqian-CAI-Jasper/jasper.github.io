@@ -1,0 +1,39 @@
+{% assign archive = site.data.essay_archive %}
+{% assign tags = items | map: 'tags' | compact | uniq | sort %}
+<div class="filters" data-essay-filters data-no-index hidden>
+  <label>{{ page.t.upload_year }}
+    <select id="category">
+      <option value="">{{ page.t.all }}</option>
+      {% for group in archive %}
+        <option value="{{ group.key }}">{% if group.key == 'earlier' %}{{ page.t.earlier }}{% else %}{{ group.key }}{{ page.t.year_suffix }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if tags.size > 0 %}
+    <label>{{ page.t.tag }}
+      <select id="tag">
+        <option value="">{{ page.t.all }}</option>
+        {% for tag in tags %}<option value="{{ tag | escape }}">{{ tag | escape }}</option>{% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  <p hidden role="status">{{ page.t.no_results }}</p>
+</div>
+<div class="essay-archive">
+  {% for group in archive %}
+    <details class="essay-year" data-year="{{ group.key }}"{% if group.entries.size > 0 %} open{% endif %}>
+      <summary>
+        <span class="year-title">{% if group.key == 'earlier' %}{{ page.t.earlier }}{% else %}{{ group.key }}{{ page.t.year_suffix }}{% endif %}</span>
+        <span class="year-count" data-no-index><span>{{ group.entries.size }}</span>{{ page.t.essay_count_suffix }}</span>
+        {% include icon.liquid name="chevron" %}
+      </summary>
+      {% if group.entries.size > 0 %}
+        <div class="entries">
+          {% for item in group.entries %}{% include card.liquid item=item %}{% endfor %}
+        </div>
+      {% else %}
+        <p class="year-empty" data-no-index>{{ page.t.no_essays }}</p>
+      {% endif %}
+    </details>
+  {% endfor %}
+</div>

@@ -150,10 +150,15 @@ module Jasper
         docs = @site.collections.fetch(collection).docs.select(&:write?).sort_by(&:date).reverse
         items = docs.map do |doc|
           data = doc.data
-          if @data["taxonomy"].key?(section)
+          # 旧随笔的主题分类不再参与列表、详情或相关推荐。
+          data["category"] = nil if section == "writings"
+          if section != "writings" && @data["taxonomy"].key?(section)
             raise "#{doc.path} 分类不存在" unless @data["taxonomy"][section].key?(data["category"])
           end
           row = data.slice("title", "description", "category", "featured", "tags", "course", "cover")
+          if section == "writings"
+            row["uploaded_on"] = data["uploaded_on"] ? push_date(data["uploaded_on"].to_s, "uploaded_on") : doc.date.strftime("%F")
+          end
           row.merge("route" => doc.url, "date" => doc.date, "original_lang" => data.fetch("lang", "en"))
         end
         @data["entries"][section] = items
