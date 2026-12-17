@@ -187,13 +187,13 @@ a.kicker:hover {text-decoration:underline;text-underline-offset:.3em}
 .section-head p,.story-head p {margin-top:16px;color:var(--body)}
 .empty {padding:42px 0;border-top:1px solid var(--line);color:var(--soft);font-size:1rem}
 .portals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-.portals a {display:flex;align-items:center;gap:20px;min-height:122px;border-top:1px solid var(--line);padding:22px 0}
-.portals a > .icon:first-child {width:30px;height:30px;color:var(--accent)}
+/* “个人”和“学术”共用的子栏目字号在 _data/display.yml 调整。 */
+.portals h2 {font-size:var(--entry-size)}
+.portals a {display:flex;align-items:center;gap:18px;min-height:96px;border-top:1px solid var(--line);padding:18px 0}
+.portals a > .icon:first-child {width:26px;height:26px;color:var(--accent)}
 .portals a > .icon:last-child,.line-link > svg {margin-left:auto;color:var(--soft);transition:transform .15s}
 .portals a:hover > .icon:last-child,.line-link:hover > svg {transform:translateX(3px);color:var(--accent)}
-.ordinal {font:italic 400 1.4rem var(--serif);color:var(--accent)}
-.personal-index .portals a {min-height:96px}
-.personal-index .portals h2 {font-size:clamp(1.8rem,3vw,2.4rem)}
+.ordinal {font:italic 400 1.25rem var(--serif);color:var(--accent);min-width:26px}
 .block {border-top:1px solid var(--line);padding:28px 0}
 .block h2 {margin-bottom:16px}
 .block h3 {margin:20px 0 12px}
@@ -271,17 +271,23 @@ figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
   .essay-year summary {min-height:64px;gap:12px}
 }
 
-/* 个人页的摘句 */
+/* 个人页的摘句。为长短句预留空间，换句时按钮和页脚保持稳定。 */
 .personal-quote {border-top:1px solid var(--line);position:relative;display:flex;justify-content:center;
-  align-items:center;margin-top:clamp(12px,2vw,30px);padding:clamp(34px,5vw,64px) 52px 0}
+  align-items:center;margin-top:clamp(12px,2vw,30px);padding:clamp(22px,3vw,36px) 94px 0}
 .personal-quote blockquote {max-width:35em;min-width:0;white-space:pre-line;overflow-wrap:anywhere;text-align:center;
-  text-wrap:pretty;color:var(--ink);font:400 clamp(1.25rem,2.1vw,1.65rem)/1.9 var(--serif)}
-.personal-quote button {position:absolute;right:0;height:44px;width:44px;color:var(--soft);border-radius:50%}
-.personal-quote button:hover {background:var(--wash);color:var(--accent)}
+  display:grid;align-items:center;min-height:3.7em;text-wrap:balance;color:var(--ink);font:400 var(--quote-size)/1.85 var(--serif)}
+.quote-controls {position:absolute;right:0;display:flex;align-items:center}
+.quote-controls button {height:44px;width:44px;color:var(--soft);border-radius:50%}
+.quote-controls button:hover {background:var(--wash);color:var(--accent)}
+.quote-controls .icon {width:18px;height:18px}
+[data-quote-toggle]:not(.paused) [data-play-icon], [data-quote-toggle].paused [data-pause-icon] {display:none}
+@media(max-width:860px) {
+  .personal-quote blockquote {font-size:var(--quote-size-mobile)}
+}
 @media(max-width:680px) {
-  .personal-quote {padding:28px 0 0;flex-direction:column;gap:10px}
-  .personal-quote button {position:static}
-  .personal-quote blockquote {font-size:1.12rem}
+  .personal-quote {padding:22px 0 0;flex-direction:column;gap:5px}
+  .quote-controls {position:static}
+  .personal-quote blockquote {min-height:5.55em}
 }
 
 /* PDF 推送列表 */
@@ -500,7 +506,10 @@ html:has(dialog[open]) {overflow:hidden}
   .bio {font-size:1rem}
   .masonry {columns:2}
   .portals {gap:0 24px}
-  .portals a {min-height:96px;gap:14px}
+  .portals a {min-height:88px;gap:14px}
+  .portals h2 {font-size:var(--entry-size-mobile)}
+  .portals a > .icon:first-child {width:22px;height:22px}
+  .ordinal {font-size:1.1rem;min-width:22px}
   .story-grid {display:flex;flex-direction:column;gap:28px}
   .story-body,.reading-tools {width:100%}
   .reading-tools {position:static;padding:0}
@@ -527,7 +536,7 @@ html:has(dialog[open]) {overflow:hidden}
   .colophon {margin-top:20px}
   .foot-in {flex-direction:column;justify-content:center;gap:4px;font-size:.78rem;padding:18px 0}
   .portals {grid-template-columns:1fr}
-  .portals a,.personal-index .portals a {min-height:84px}
+  .portals a {min-height:78px}
   .section-head,.story-head {margin-bottom:28px}
   .section,.article {padding-top:38px}
   .section-head h1 {font-size:2.65rem}
