@@ -4,15 +4,8 @@
     <a class="brand flex items-center" href="{{ page.links.home | relative_url }}{% if page.lang == 'en' %}?lang=en{% endif %}">{{ page.profile.brand | escape }}</a>
     <nav id="primary" aria-label="{{ page.t.menu }}">
       {% for key in site.data.top %}
-        {% assign children = site.data.navigation[key].children %}
-        <div class="nav-item{% if page.section == key or page.parent == key %} active{% endif %}" {% if children %}data-popup{% endif %}>
-          <a href="{{ page.links[key] | relative_url }}{% if key == 'home' and page.lang == 'en' %}?lang=en{% endif %}" {% if page.section == key and page.route == site.data.navigation[key].path %}aria-current="page"{% endif %}>{{ page.t[key] }}</a>
-          {% if children %}
-            <button class="nav-expand" aria-label="{{ page.t[key] }} · {{ page.t.submenu }}" data-open aria-controls="sub-{{ key }}" aria-expanded="false">{% include icon.liquid name="chevron" %}</button>
-            <div class="popup" id="sub-{{ key }}" hidden>
-              {% for child in children %}<a href="{{ page.links[child] | relative_url }}" {% if page.section == child %}aria-current="page"{% endif %}>{{ page.t[child] }}</a>{% endfor %}
-            </div>
-          {% endif %}
+        <div class="nav-item{% if page.section == key or page.parent == key %} active{% endif %}">
+          <a href="{{ page.links[key] | relative_url }}{% if key == 'home' and page.lang == 'en' %}?lang=en{% endif %}"{% if page.section == key and page.route == site.data.navigation[key].path %} aria-current="page"{% endif %}>{{ page.t[key] }}</a>
         </div>
       {% endfor %}
     </nav>

@@ -55,12 +55,11 @@ html {overflow-x:clip}
 .brand {font:500 2rem/1 var(--serif); letter-spacing:-.04em}
 #primary,.nav-item {display:flex;align-items:center}
 #primary {gap:clamp(1.15rem,2.4vw,2.15rem)}
-.nav-item,.locale {position:relative}
+.locale {position:relative}
 .nav-item > a {position:relative;display:flex;align-items:center;min-height:44px;font-size:.93rem;font-weight:480}
 .nav-item.active > a,.popup [aria-current] {color:var(--accent)}
 .nav-item.active > a:after {content:""; position:absolute; height:2px; background:currentColor; inset:auto 0 0; border-radius:3px}
-.nav-expand {height:42px;width:24px;margin-right:-5px}
-.nav-expand .icon, .locale .icon + .icon {width:15px;height:15px;transition:transform .16s}
+.locale .icon + .icon {width:15px;height:15px;transition:transform .16s}
 [data-open][aria-expanded="true"] .icon:last-child {transform:rotate(180deg)}
 .tools {gap:4px}
 .tool {width:40px; height:40px; border-radius:50%; font-size:1.05rem}
@@ -500,12 +499,8 @@ html:has(dialog[open]) {overflow:hidden}
   #primary {display:none;position:absolute;top:100%;left:0;width:100%;max-height:calc(100dvh - 70px);overflow:auto;
     padding:12px 5% 24px;background:var(--bg);box-shadow:0 16px 24px #0001;border-block:1px solid var(--line)}
   #primary.expanded {display:block}
-  .nav-item {flex-wrap:wrap}
   .nav-item > a {flex:1;min-height:48px;font-size:1rem}
   .nav-item.active > a:after {display:none}
-  .nav-expand {width:48px;height:48px;margin-right:0}
-  .nav-expand .icon {width:21px;height:21px}
-  .nav-item .popup {position:static;width:100%;box-shadow:none;border:0;padding-left:16px}
   .tools {gap:0}
   .profile-row h2 {gap:10px;font-size:1.28rem}
   .profile-row h2 .icon {width:21px;height:21px}
