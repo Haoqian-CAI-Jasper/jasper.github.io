@@ -49,7 +49,7 @@ aside{position:sticky;top:20px;min-width:0}.preview-head{padding:0 0 14px;font-s
 .paper .over{color:var(--accent);letter-spacing:.12em;font-size:13px}
 .paper .over:before{content:"";display:inline-block;vertical-align:middle;width:28px;height:1px;background:currentColor;margin-right:10px}
 h1{font:600 clamp(26px,2.6vw,40px)/1.35 var(--serif);margin:15px 0 8px;overflow-wrap:anywhere}
-#stamp{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;word-spacing:6px;overflow-wrap:anywhere}
+#stamp{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #abstract,#text{margin-top:15px;color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
 #abstract:empty{display:none}#doc-preview{margin-top:24px;border-top:1px solid var(--line)}
 #doc-preview .line{padding:14px 0;color:var(--muted);font-size:13px}#open{color:var(--accent)}
@@ -65,6 +65,18 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 #closing{border-top:1px solid var(--line);margin:34px auto 0;padding:24px 0;max-width:42em}
 #closing h3{font:600 19px var(--serif);color:var(--accent)}#text{font:16px/2 var(--serif)}
 .end{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.place-label{display:flex;align-items:baseline;justify-content:space-between}
+#clearLocation{color:var(--accent);font-size:13px;border:0;background:none;padding:0 2px}
+#locationTranslations{margin-top:8px}
+#locationTranslations summary{overflow-wrap:anywhere}
+#placeHint{font-size:13px;margin-left:7px;color:var(--muted)}
+.translations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.translations label{font-size:13px}
+.translations input{padding:8px 9px;font-size:14px}
+.preview-head,.preview-controls{flex-wrap:wrap;gap:8px}
+.preview-controls{display:flex;align-items:center}
+#previewLang{width:auto;font-size:13px;margin:0;padding:5px 7px}
+@media(max-width:520px),(min-width:901px) and (max-width:1030px){.translations{grid-template-columns:1fr}}
 @media(max-width:900px){main{grid-template-columns:1fr;max-width:680px;padding-top:20px}aside{position:static;grid-row:2}.paper{max-height:none;min-height:0}.bar{flex-wrap:wrap;gap:14px}.brand{font-size:26px}}
 @media(max-width:520px){section{padding:20px 15px}.pair{grid-template-columns:1fr}#grid:has(figure:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}.picture{grid-template-columns:60px minmax(0,1fr);gap:8px}.picture img{width:60px;height:60px}.actions button{padding:8px 11px;font-size:13px}.tools button{padding-inline:6px}.line{flex-wrap:wrap}.bar,main{width:92%}}
 </style>
@@ -88,7 +100,23 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 <button type="button" data-section="photography" aria-pressed="false">相册</button>
 </div>
 <label>标题<input id="title" required placeholder="给这次投稿起个名字" autocomplete="off"></label>
-<label>公开地点<input id="location" required placeholder="例如 深圳" autocomplete="off"></label>
+<div class="place">
+  <div class="place-label"><label for="location">公开地点<span class="optional">选填</span></label>
+    <button type="button" id="clearLocation" hidden>清空地点</button>
+  </div>
+  <input id="location" list="suggestedPlaces" placeholder="输入或选择地点，留空只显示日期" autocomplete="off" aria-describedby="locationHelp">
+  <datalist id="suggestedPlaces"></datalist>
+  <p class="hint" id="locationHelp">常用地名会自动匹配英文、简体和繁体，也可以自己填写译名。</p>
+  <details id="locationTranslations" hidden>
+    <summary>地点翻译<small id="placeHint"></small></summary>
+    <div class="translations">
+      <label>English<input lang="en" id="locationEn" autocomplete="off"></label>
+      <label>简体中文<input lang="zh-Hans" id="locationHans" autocomplete="off"></label>
+      <label>繁體中文<input lang="zh-Hant" id="locationHant" autocomplete="off"></label>
+    </div>
+    <p class="hint">空白译名沿用框内的提示文字。更换上方地点会重新匹配译名。</p>
+  </details>
+</div>
 <label>简短介绍<span class="optional">选填</span><textarea id="description" rows="2" placeholder="显示在列表和阅读页的开头"></textarea></label>
 <label id="featureRow"><input id="featured" type="checkbox">同时显示在首页的精选项目中</label>
 </div>
@@ -100,10 +128,10 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 <label>初次编辑日期<input type="date" id="edited" min="1000-01-01" max="9999-12-31" required></label>
 <label>上传日期<input type="date" id="uploaded" min="1000-01-01" max="9999-12-31" required></label>
 </div>
-<label>对外展示<select id="showdate"><option value="uploaded_on">上传日期 ＋ 地点</option><option value="edited_on">初次编辑日期 ＋ 地点</option></select></label>
+<label>对外展示的日期<select id="showdate"><option value="uploaded_on">上传日期</option><option value="edited_on">初次编辑日期</option></select></label>
 </div>
 <p class="hint" id="essayYear" hidden></p>
-<p class="hint">按上传日期倒序排列。填写未来日期不会延迟发布。两个日期都会保存在源码中。</p>
+<p class="hint">“个人”页的最新投稿按上传日期倒序排列。未来日期不会延迟发布，两个日期都会保存在源码中。</p>
 </section>
 <section>
 <h2><i>03</i><span id="fileTitle">PDF 文件</span></h2>
@@ -133,17 +161,22 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 <p class="note">首次使用请先安装网站更新包。解压投稿包，把里面的 <b>_pushes</b> 文件夹合并到网站仓库根目录，再用 GitHub Desktop 提交并推送。重新编辑请选择包含 post.json 的单篇文件夹。</p>
 </div>
 <aside>
-<div class="line preview-head"><span class="live">访客视图预览</span><button id="theme" type="button">切换深色</button></div>
+<div class="line preview-head"><span class="live">访客视图预览</span>
+  <div class="preview-controls">
+    <select id="previewLang" aria-label="预览语言"><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
+    <button id="theme" type="button">切换深色</button>
+  </div>
+</div>
 <div id="preview" class="paper">
 <div class="lead">
 <div class="over" id="over">项目</div>
 <h1 id="heading">未命名项目</h1>
 <div id="stamp"></div><p id="abstract"></p>
 </div>
-<div id="doc-preview"><div class="line"><span>在线阅读 · PDF</span><a target="_blank" rel="noopener" id="open" hidden>打开 PDF ↗</a></div>
+<div id="doc-preview"><div class="line"><span id="readerLabel">在线阅读 · PDF</span><a target="_blank" rel="noopener" id="open" hidden>打开 PDF ↗</a></div>
 <div class="blank" id="pdfBlank">
 <svg viewBox="0 0 48 56" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M6 2h24l12 12v40H6zM30 2v12h12M14 23h20m-20 7h20m-20 7h13"/></svg>
-<span>选择 PDF 后可在此预览</span></div>
+<span id="blankLabel">选择 PDF 后可在此预览</span></div>
 <iframe id="reader" title="投稿预览" hidden></iframe>
 </div>
 <div id="gallery" hidden><div class="blank" id="photoBlank">添加照片后，将按顺序显示照片和配文</div><div id="grid"></div>
@@ -153,6 +186,54 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 <p class="hint">此处模拟网站样式。小屏设备会调整布局，阅读 PDF 需要浏览器支持。</p>
 </aside>
 </main>
+<!-- 离线词表与网站的 _data/locations.json 使用相同的英、简、繁顺序。 -->
+<script id="placeDictionary" type="application/json">
+[
+  ["Shenzhen", "深圳", "深圳"],
+  ["Hong Kong", "香港", "香港"],
+  ["Macao", "澳门", "澳門"],
+  ["Guangzhou", "广州", "廣州"],
+  ["Zhuhai", "珠海", "珠海"],
+  ["Dongguan", "东莞", "東莞"],
+  ["Foshan", "佛山", "佛山"],
+  ["Zhongshan", "中山", "中山"],
+  ["Huizhou", "惠州", "惠州"],
+  ["Shantou", "汕头", "汕頭"],
+  ["Chaozhou", "潮州", "潮州"],
+  ["Beijing", "北京", "北京"],
+  ["Shanghai", "上海", "上海"],
+  ["Tianjin", "天津", "天津"],
+  ["Chongqing", "重庆", "重慶"],
+  ["Wuhan", "武汉", "武漢"],
+  ["Hangzhou", "杭州", "杭州"],
+  ["Nanjing", "南京", "南京"],
+  ["Suzhou", "苏州", "蘇州"],
+  ["Chengdu", "成都", "成都"],
+  ["Xi'an", "西安", "西安"],
+  ["Changsha", "长沙", "長沙"],
+  ["Xiamen", "厦门", "廈門"],
+  ["Fuzhou", "福州", "福州"],
+  ["Kunming", "昆明", "昆明"],
+  ["Qingdao", "青岛", "青島"],
+  ["Harbin", "哈尔滨", "哈爾濱"],
+  ["Taipei", "台北", "臺北"],
+  ["Taichung", "台中", "臺中"],
+  ["Tainan", "台南", "臺南"],
+  ["Kaohsiung", "高雄", "高雄"],
+  ["Taiwan", "台湾", "臺灣"],
+  ["Singapore", "新加坡", "新加坡"],
+  ["Kuala Lumpur", "吉隆坡", "吉隆坡"],
+  ["Tokyo", "东京", "東京"],
+  ["Kyoto", "京都", "京都"],
+  ["Osaka", "大阪", "大阪"],
+  ["Seoul", "首尔", "首爾"],
+  ["London", "伦敦", "倫敦"],
+  ["Paris", "巴黎", "巴黎"],
+  ["New York", "纽约", "紐約"],
+  ["Sydney", "悉尼", "悉尼"],
+  ["Melbourne", "墨尔本", "墨爾本"]
+]
+</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -163,6 +244,52 @@ const pad = n => String(n).padStart(2,'0');
 const ymd = [today.getFullYear(),pad(today.getMonth()+1),pad(today.getDate())].join('-');
 const titles = {projects:'项目',writings:'随笔',photography:'相册'};
 const keys = {projects:'project',writings:'essay',photography:'album'};
+const previewCopy = {
+  'zh-Hans':{...titles,unnamed:'未命名',read:'在线阅读 · PDF',open:'打开 PDF ↗',choose:'选择 PDF 后可在此预览',photos:'添加照片后，将按顺序显示照片和配文',after:'相册后记'},
+  'zh-Hant':{projects:'項目',writings:'隨筆',photography:'相冊',unnamed:'未命名',read:'在線閱讀 · PDF',open:'打開 PDF ↗',choose:'選擇 PDF 後可在此預覽',photos:'添加照片後，將按順序顯示照片和配文',after:'相冊後記'},
+  en:{projects:'Projects',writings:'Essays',photography:'Photo Albums',unnamed:'Untitled ',read:'Read online · PDF',open:'Open PDF ↗',choose:'Choose a PDF to preview it here',photos:'Add photos to preview them with their captions',after:'Album notes'}
+};
+// 地点原文和对应的三语字段分开。原文为空时不保留任何旧地点。
+const locales=['en','zh-Hans','zh-Hant'];
+const placeInputs=['locationEn','locationHans','locationHant'].map($);
+const places=JSON.parse($('placeDictionary').textContent);
+const byPlace=new Map();
+for(const names of places){
+  for(const name of new Set([names[1],names[2],names[0]])){
+    byPlace.set(name.toLowerCase(),names);
+    const suggestion=document.createElement('option');
+    suggestion.value=name;
+    $('suggestedPlaces').append(suggestion);
+  }
+}
+function loadPlace(source,localized=null){
+  const name=source.trim(), match=byPlace.get(name.toLowerCase());
+  $('clearLocation').hidden=$('locationTranslations').hidden=!name;
+  if(!name)$('locationTranslations').open=false;
+  placeInputs.forEach((el,i)=>{
+    el.placeholder=match?.[i]||name;
+    el.value=name?(localized?.[i]||match?.[i]||''):'';
+  });
+}
+function placeNames(){
+  if(!text('location'))return [];
+  return placeInputs.map(el=>el.value.trim()||el.placeholder);
+}
+function parsePlace(value){
+  if(value==null||typeof value==='string')return [(value||'').trim(),null];
+  if(Array.isArray(value)&&!value.length)return ['',null];
+  if(!Array.isArray(value)||value.length!==3||!value.every(v=>typeof v==='string'))
+    throw Error('请检查地点，使用单个地名或按英文、简体、繁体顺序填写三个地名。');
+  const names=value.map(v=>v.trim());
+  return [names[1]||names[2]||names[0],names];
+}
+$('location').addEventListener('input',()=>loadPlace($('location').value));
+$('clearLocation').onclick=()=>{
+  $('location').value='';
+  loadPlace('');
+  status('');preview();$('location').focus();
+};
+$('previewLang').onchange=()=>preview();
 let section = 'projects', pdf = null, pdfURL = '', pictures = [], busy = false;
 let slugAuto = true;
 const slugFor = () => keys[section]+'-'+text('uploaded').replaceAll('-','')+'-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -191,12 +318,22 @@ function changeSection(key) {
   preview();
 }
 function preview() {
-  const year=text('uploaded').slice(0,4);
+  const year=text('edited').slice(0,4);
   $('essayYear').hidden=section!=='writings'||!year;
-  $('essayYear').textContent='这篇随笔归入“'+(Number(year)<2026?'更早':year+'年')+'”。更改对外展示的日期不会改变归档年份。';
-  $('over').textContent=titles[section];
-  $('heading').textContent=text('title')||'未命名'+titles[section];
-  $('stamp').textContent=(text('showdate')==='uploaded_on'?text('uploaded'):text('edited'))+' '+(text('location')||'地点');
+  $('essayYear').textContent='这篇随笔按初次编辑日期归入“'+(Number(year)<2026?'更早':year+'年')+'”。更改上传日期或展示日期不会改变分组。';
+  const lang=$('previewLang').value, copy=previewCopy[lang];
+  $('preview').lang=lang;
+  $('over').textContent=copy[section];
+  $('heading').textContent=text('title')||copy.unnamed+copy[section];
+  $('readerLabel').textContent=copy.read;
+  $('open').textContent=copy.open;
+  $('blankLabel').textContent=copy.choose;
+  $('photoBlank').textContent=copy.photos;
+  $('closing').querySelector('h3').textContent=copy.after;
+  const names=placeNames();
+  $('placeHint').textContent=Array.from(new Set(names)).join(' · ') || '';
+  const stamp=text('showdate')==='uploaded_on'?text('uploaded'):text('edited');
+  $('stamp').textContent=[stamp,names[locales.indexOf(lang)]].filter(Boolean).join(' ');
   $('abstract').textContent=text('description');
   $('closing').hidden=!text('afterword');
   $('text').textContent=text('afterword');
@@ -285,8 +422,8 @@ $('photos').onchange=e=>{
   finally{e.target.value=''}
 };
 $('new').onclick=()=>{
-  if((pictures.length||pdf||text('title')||text('description')||text('afterword'))&&!confirm('新建会清空当前表单，请确认要保留的内容已导出。'))return;
-  form.reset();
+  if((pictures.length||pdf||text('title')||text('location')||text('description')||text('afterword'))&&!confirm('新建会清空当前表单，请确认要保留的内容已导出。'))return;
+  form.reset();loadPlace('');
   $('edited').value=$('uploaded').value=ymd;
   pictures.forEach(pic=>URL.revokeObjectURL(pic.url));
   pictures=[];setPDF(null);slugAuto=true;
@@ -305,11 +442,12 @@ $('folder').onchange=async e=>{
     const slug=base.split('/').at(-2);
     const rec=JSON.parse(await entry.text());
     const find=name=>files.find(f=>f.webkitRelativePath===base+name);
-    if(!Object.hasOwn(titles,rec.section)||!rec.published||!rec.title||!rec.location||!rec.uploaded_on||!rec.edited_on)
+    if(!Object.hasOwn(titles,rec.section)||!rec.published||!rec.title||!rec.uploaded_on||!rec.edited_on)
       throw Error('请选择本工具已导出的投稿文件夹。');
-    if([rec.title,rec.description,rec.location,rec.afterword,...(rec.photos||[]).flatMap(a=>[a.caption,a.alt])].some(v=>Array.isArray(v)))
-      throw Error('此稿包含手填的三语字段。请直接编辑 post.json，以免其他语种被覆盖。');
-    if((pictures.length||pdf||text('title')||text('description')||text('afterword'))&&!confirm('打开投稿将替换当前表单。请先确保新内容已导出。'))return;
+    const [place,translations]=parsePlace(rec.location);
+    if([rec.title,rec.description,rec.afterword,...(rec.photos||[]).flatMap(a=>[a.caption,a.alt])].some(v=>Array.isArray(v)))
+      throw Error('此稿含地点以外的三语内容。请直接编辑 post.json，以免其他语种被覆盖。');
+    if((pictures.length||pdf||text('title')||text('location')||text('description')||text('afterword'))&&!confirm('打开投稿将替换当前表单。请先确保新内容已导出。'))return;
     const gallery=rec.section==='photography';
     if(!gallery)await checkPDF(find(rec.pdf));
     const imported=gallery?rec.photos.map(photo=>{
@@ -324,7 +462,10 @@ $('folder').onchange=async e=>{
     }):[];
     pictures.forEach(item=>URL.revokeObjectURL(item.url));
     pictures=imported;setPDF(gallery?null:find(rec.pdf));
-    for(const [id,key] of Object.entries({title:'title',location:'location',description:'description',afterword:'afterword',edited:'edited_on',uploaded:'uploaded_on'}))$(id).value=rec[key]||'';
+    $('location').value=place;
+    $('locationTranslations').open=false;
+    loadPlace(place,translations);
+    for(const [id,key] of Object.entries({title:'title',description:'description',afterword:'afterword',edited:'edited_on',uploaded:'uploaded_on'}))$(id).value=rec[key]||'';
     $('showdate').value=rec.show_date||'uploaded_on';
     $('featured').checked=!!rec.featured;
     slugAuto=false;$('slug').value=slug;
@@ -387,8 +528,14 @@ form.onsubmit=async e=>{
   $('fields').disabled=$('new').disabled=$('import').disabled=$('export').disabled=true;
   try {
     const slug=text('slug'),root='_pushes/'+slug+'/';
-    const rec={published:true,section,title:text('title'),location:text('location'),edited_on:text('edited'),uploaded_on:text('uploaded'),show_date:text('showdate'),description:text('description')};
-    if(!rec.title||!rec.location)throw Error('请填写标题和公开地点。');
+    const rec={published:true,section,title:text('title'),edited_on:text('edited'),uploaded_on:text('uploaded'),show_date:text('showdate'),description:text('description')};
+    if(!rec.title)throw Error('请填写标题。');
+    const names=placeNames();
+    if(names.length){
+      const source=text('location');
+      const plain=!byPlace.has(source.toLowerCase()) && names.every(v=>v===source);
+      rec.location=plain?source:names;
+    }
     if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(slug))throw Error('请检查网址短名。');
     const entries=[];
     if(section==='photography'){

@@ -1,5 +1,8 @@
+{%- assign photo_place = include.record.location | local: page.lang | default: '' | strip -%}
+{% if photo_place != '' or include.record.date or include.record.tags.size > 0 %}
 <div class="meta">
-  {% if include.record.location %}<span>{{ include.record.location | local: page.lang | escape }}</span>{% endif %}
+  {% if photo_place != '' %}<span>{{ photo_place | escape }}</span>{% endif %}
   {% if include.record.date %}<span>{{ include.record.date | local: page.lang | escape }}</span>{% endif %}
   {% for tag in include.record.tags %}<span>#{{ tag | local: page.lang | escape }}</span>{% endfor %}
 </div>
+{% endif %}

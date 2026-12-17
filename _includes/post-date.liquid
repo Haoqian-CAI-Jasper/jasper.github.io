@@ -1,1 +1,2 @@
-<div class="post-date"><time datetime="{{ include.item.display_date }}">{{ include.item.display_date }}</time> <span>{{ include.item.location | local: page.lang | escape }}</span></div>
+{%- assign post_place = include.item.location | local: page.lang | default: '' | strip -%}
+<div class="post-date"><time datetime="{{ include.item.display_date }}">{{ include.item.display_date }}</time>{% if post_place != '' %} <span>{{ post_place | escape }}</span>{% endif %}</div>

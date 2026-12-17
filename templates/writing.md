@@ -6,8 +6,8 @@ title: "【文章标题】"
 description: "【摘要】"
 date: 2026-01-01
 last_modified_at: 2026-01-02
-# 默认按 date 的年份归档。需要单独指定上传日期时，取消下一行的注释并填写日期。
-# uploaded_on: "2026-01-01"
+# 随笔默认用 date 作为初次编辑日期。如需分开，取消下一行的注释并填写初次编辑日期。
+# edited_on: "2025-12-31"
 tags: []
 # cover: /assets/files/cover.jpg
 # cover_alt: "【封面文字说明】"

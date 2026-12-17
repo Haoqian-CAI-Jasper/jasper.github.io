@@ -1,7 +1,7 @@
 {% assign archive = site.data.essay_archive %}
 {% assign tags = items | map: 'tags' | compact | uniq | sort %}
 <div class="filters" data-essay-filters data-no-index hidden>
-  <label>{{ page.t.upload_year }}
+  <label>{{ page.t.first_edit_year }}
     <select id="category">
       <option value="">{{ page.t.all }}</option>
       {% for group in archive %}

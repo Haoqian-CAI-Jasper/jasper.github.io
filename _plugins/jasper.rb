@@ -134,6 +134,8 @@ module Jasper
       end
       @data.fetch("albums").each do |album|
         next if album["published"] == false
+        album["location"] = localized_location(album["location"])
+        Array(album["photos"]).each { |photo| photo["location"] = localized_location(photo["location"]) }
         paths << album["cover"]
         Array(album["photos"]).each { |p| paths.push(p["src"], p["hd"]) }
       end
@@ -147,7 +149,16 @@ module Jasper
     def generate_entries
       @data["entries"] = {}
       SECTIONS.each do |collection, section|
-        docs = @site.collections.fetch(collection).docs.select(&:write?).sort_by(&:date).reverse
+        docs = @site.collections.fetch(collection).docs.select(&:write?)
+        if section == "writings"
+          docs.each do |doc|
+            raw = doc.data["edited_on"]
+            doc.data["edited_on"] = raw ? push_date(raw.to_s, "edited_on") : doc.date.strftime("%F")
+          end
+          docs = docs.sort_by { |doc| [doc.data["edited_on"], doc.url] }.reverse
+        else
+          docs = docs.sort_by(&:date).reverse
+        end
         items = docs.map do |doc|
           data = doc.data
           # 旧随笔的主题分类不再参与列表、详情或相关推荐。
@@ -156,9 +167,7 @@ module Jasper
             raise "#{doc.path} 分类不存在" unless @data["taxonomy"][section].key?(data["category"])
           end
           row = data.slice("title", "description", "category", "featured", "tags", "course", "cover")
-          if section == "writings"
-            row["uploaded_on"] = data["uploaded_on"] ? push_date(data["uploaded_on"].to_s, "uploaded_on") : doc.date.strftime("%F")
-          end
+          row["edited_on"] = data["edited_on"] if section == "writings"
           row.merge("route" => doc.url, "date" => doc.date, "original_lang" => data.fetch("lang", "en"))
         end
         @data["entries"][section] = items

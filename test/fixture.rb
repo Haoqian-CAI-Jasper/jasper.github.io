@@ -78,6 +78,7 @@ File.write("#{where}/_projects/test.md", template("project.md").sub("featured: f
   text = template("writing.md").sub("【文章标题】", "QA Essay #{n}").sub("2026-01-01", "2025-01-0#{n}")
       .sub("# cover:", "cover:").sub("/assets/files/cover.jpg", "/assets/photos/album/two.jpg")
       .sub("tags: []", "tags: [sample, essay]")
+  text = text.sub("# edited_on: \"2025-12-31\"", "edited_on: \"2025-12-31\"\nuploaded_on: \"2028-05-01\"") if n == 3
   text += "\n\n## 测试小节\n\n固定原文 QA-searchable\n\n" + ("阅读进度测试。 " * 450)
   File.write("#{where}/_posts/2025-01-0#{n}-essay-#{n}.md", text)
 end
@@ -88,18 +89,20 @@ def push(where, slug, fields)
   mkdir_p(dir)
   info = { "published" => true, "title" => "QA #{slug}", "location" => ["Harbour", "港湾", "港灣"],
            "edited_on" => "2024-07-02", "uploaded_on" => "2025-08-09", "show_date" => "uploaded_on" }
-  File.write("#{dir}/post.json", JSON.pretty_generate(info.merge(fields)))
+  File.write("#{dir}/post.json", JSON.pretty_generate(info.merge(fields).compact))
   dir
 end
 %w[projects writings].each do |section|
-  dir = push(where, "pdf-#{section}", "section" => section, "pdf" => "document.pdf", "show_date" => "edited_on",
-             "uploaded_on" => (section == "writings" ? "2026-12-06" : "2025-08-09"),
+  dir = push(where, "pdf-#{section}", "section" => section, "pdf" => "document.pdf",
+             "edited_on" => (section == "writings" ? "2026-12-06" : "2024-07-02"),
+             "uploaded_on" => (section == "writings" ? "2027-01-02" : "2025-08-09"),
+             "show_date" => (section == "writings" ? "uploaded_on" : "edited_on"),
              "featured" => section == "projects", "category" => "travel", "description" => "QA PDF")
   cp("#{where}/assets/files/handout.pdf", dir + "/document.pdf")
 end
-{ "autumn-note" => ["2027-09-12", "2023-03-04"], "spring-note" => ["2027-01-03", "2027-01-01"] }.each do |slug, dates|
+{ "autumn-note" => ["2027-09-12", "2027-01-01"], "spring-note" => ["2027-04-08", "2027-03-04"] }.each do |slug, dates|
   dir = push(where, slug, "section" => "writings", "pdf" => "document.pdf", "uploaded_on" => dates.first,
-             "edited_on" => dates.last, "show_date" => "edited_on")
+             "location" => (slug == "spring-note" ? "广州" : nil), "edited_on" => dates.last, "show_date" => "edited_on")
   cp("#{where}/assets/files/handout.pdf", dir + "/document.pdf")
 end
 dir = push(where, "photo-test", "section" => "photography", "uploaded_on" => "2025-09-28",

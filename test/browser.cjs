@@ -266,6 +266,15 @@ async function run(name, url) {
       await go('/zh-cn/personal/');
       await expect(loc('.latest-posts .post-row')).toHaveCount(5);
       await expect(loc('.latest-posts .post-row').first()).toContainText('QA autumn-note');
+      await expect(loc('.latest-posts .post-row').first().locator('.post-date')).toHaveText('2027-01-01');
+      await expect(loc('.latest-posts .post-row').first().locator('.post-date span')).toHaveCount(0);
+      await go('/personal/writings/');
+      await expect(loc('[data-year="2027"] .post-date')).toHaveText(['2027-03-04 Guangzhou', '2027-01-01']);
+      await go('/zh-hant/personal/writings/spring-note/');
+      await expect(loc('.post-date')).toHaveText('2027-03-04 廣州');
+      await go('/zh-hant/personal/writings/autumn-note/');
+      await expect(loc('.post-date')).toHaveText('2027-01-01');
+      await expect(loc('.post-date span')).toHaveCount(0);
       await go('/zh-cn/');
       await expect(loc('#work')).toHaveText('工作经历');
       await expect(loc('.work-list th')).toHaveText(['测试单位', 'QA Studio']);
@@ -276,7 +285,10 @@ async function run(name, url) {
       await go('/zh-cn/personal/writings/');
       await expect(loc('.year-title')).toHaveText(['2027年','2026年','更早']);
       await expect(loc('.year-count span')).toHaveText(['2','1','3']);
-      await expect(loc('[data-year="2027"] h3')).toHaveText(['QA autumn-note','QA spring-note']);
+      await expect(loc('[data-essay-filters] label').first()).toContainText('初次编辑年份');
+      await expect(loc('[data-year="2027"] h3')).toHaveText(['QA spring-note','QA autumn-note']);
+      await expect(loc('[data-year="2027"] .post-date')).toHaveText(['2027-03-04 广州','2027-01-01']);
+      await expect(loc('[data-year="2026"] .post-date')).toHaveText('2027-01-02 港湾');
       await expect(loc('[data-year="earlier"] h3')).toHaveText(['QA Essay 3','QA Essay 2','QA Essay 1']);
       await layout(320);
       await layout(1280);
@@ -292,7 +304,7 @@ async function run(name, url) {
       await loc('#tag').selectOption('');
       await loc('#category').selectOption('2026');
       await expect(loc('.entry:visible')).toHaveCount(1);
-      await expect(loc('.essay-year:visible .post-date')).toHaveText('2024-07-02 港湾');
+      await expect(loc('.essay-year:visible .post-date')).toHaveText('2027-01-02 港湾');
       await click('.post-link:visible');
       await expect(loc('.pdf-paper canvas')).toBeVisible();
       await expect(loc('.page-count')).toHaveText('/ 2');
@@ -312,7 +324,7 @@ async function run(name, url) {
       await layout(320);
       await click('.locale button');
       await click('[data-lang="zh-Hant"]');
-      await expect(loc('.post-date')).toHaveText('2024-07-02 港灣');
+      await expect(loc('.post-date')).toHaveText('2027-01-02 港灣');
       await expect(loc('.pdf-paper canvas')).toBeVisible();
       await go('/personal/projects/pdf-projects/');
       await expect(loc('.post-date')).toHaveText('2024-07-02 Harbour');

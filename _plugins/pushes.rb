@@ -40,6 +40,22 @@ module Jasper
       raise "#{field} 请填写文字或英、简、繁三项文字"
     end
 
+    # 原有的单一地名也可匹配三语词表。手填的译名优先，空白地点不输出。
+    def localized_location(value)
+      return if value.nil? || value == []
+      names = Array(push_text(value, "location", optional: true)).map { |s| s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }
+      source = [names[1], names[2], names[0]].compact.find { |s| !s.empty? }
+      return unless source
+
+      @location_names ||= @data.fetch("locations", []).each_with_object({}) do |row, table|
+        raise "地点词表每行需要英、简、繁三项文字" unless row.is_a?(Array) && row.size == 3 && row.all? { |s| s.is_a?(String) && !s.strip.empty? }
+        row.each { |s| table[s.downcase] = row }
+      end
+      defaults = @location_names[source.downcase] || [source] * 3
+      return defaults unless value.is_a?(Array)
+      names.each_with_index.map { |name, i| name.empty? ? defaults[i] : name }
+    end
+
     def push_date(value, field)
       unless value.is_a?(String) && value.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.iso8601(value).iso8601 == value
         raise "#{field} 需要 YYYY-MM-DD 格式的日期"
@@ -57,9 +73,10 @@ module Jasper
       key = raw.fetch("show_date", "uploaded_on")
       raise "show_date 可选 uploaded_on 或 edited_on" unless %w[edited_on uploaded_on].include?(key)
       row = { "push" => true, "slug" => slug, "section" => section, "route" => "#{@nav.fetch(section)['path']}#{slug}/",
-              "title" => push_text(raw["title"], "title"), "location" => push_text(raw["location"], "location"),
+              "title" => push_text(raw["title"], "title"), "location" => localized_location(raw["location"]),
               "description" => push_text(raw["description"], "description", optional: true),
-              "uploaded_on" => uploaded, "display_date" => key == "edited_on" ? edited : uploaded,
+              "uploaded_on" => uploaded, "edited_on" => edited,
+              "display_date" => key == "edited_on" ? edited : uploaded,
               "tags" => [], "featured" => section == "projects" && raw["featured"] == true }
       if section == "photography"
         photos = raw["photos"]
@@ -107,11 +124,11 @@ module Jasper
       file.url
     end
 
-    # 先开放 2027、2026 两个年份。只在出现更晚的投稿时增加对应年份。
+    # 随笔以初次编辑日期归档。个人首页的最新投稿仍按上传日期排列。
     def essay_archive(rows)
       years = { "2027" => [], "2026" => [], "earlier" => [] }
       rows.each do |row|
-        year = row.fetch("uploaded_on")[0, 4]
+        year = row.fetch("edited_on")[0, 4]
         key = year < "2026" ? "earlier" : year
         (years[key] ||= []) << row
       end
@@ -131,7 +148,8 @@ module Jasper
           variants(nil, item["route"], { "layout" => "dispatch", "record" => item, "section" => key })
         end
         @data["entries"][key] = (rows + fresh).sort_by do |r|
-          [r["uploaded_on"] || r["date"].strftime("%F"), r["route"]]
+          date = key == "writings" ? r.fetch("edited_on") : (r["uploaded_on"] || r["date"].strftime("%F"))
+          [date, r["route"]]
         end.reverse
       end
       @data["essay_archive"] = essay_archive(@data["entries"].fetch("writings"))

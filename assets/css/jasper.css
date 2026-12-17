@@ -274,6 +274,7 @@ figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
 .post-date {display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .92em;color:var(--soft);font-size:.91rem;
   font-variant-numeric:tabular-nums;margin:.7em 0 0;line-height:1.65}
 .post-date time {white-space:nowrap}
+.post-date span {min-width:0;overflow-wrap:anywhere}
 .entries .post-row {display:flex;align-items:center;gap:22px}
 .post-link {display:flex;min-width:0;align-items:center;gap:clamp(18px,3vw,34px);flex:1}
 .post-heading {min-width:0}
