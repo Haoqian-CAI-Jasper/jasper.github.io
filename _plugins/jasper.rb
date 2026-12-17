@@ -30,6 +30,14 @@ module Jasper
       Array(values).map { |line| Jasper.local(line, lang).to_s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }.reject(&:empty?).uniq
     end
 
+    # 同名的 document.pdf 下载时采用作品标题，在磁盘上仍用原路径。
+    def download_pdf_name(title, slug)
+      name = title.to_s.strip.gsub(/[[:cntrl:]<>:"\\\/|?*]/, "_").sub(/\.pdf\z/i, "")
+      name = name[0, 60].sub(/[. ]+\z/, "")
+      name = slug if name.empty? || name.match?(/\A(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|\z)/i)
+      "#{name}.pdf"
+    end
+
     def display_name(value)
       CGI.escapeHTML(value).sub(/([（(][^()（）]+[）)])\z/, '<em>\1</em>')
     end
@@ -278,9 +286,10 @@ Jekyll::Hooks.register :site, :post_render do |site|
     d = p.data
     next unless d["jasper"] && d["sitemap"] != false
     body = Nokogiri::HTML5(p.output).at_css('[role="main"]')
-    body.css("script,style,button,nav,[data-no-index]").remove
+    # 列表摘要已经有独立作品页，阅读器的加载与报错文案也不属于正文。
+    body.css("script,style,button,nav,[data-no-index],.post-row,.essay-archive a.entry,.document-reader,.document-bar").remove
     content = body.xpath(".//text()").map(&:text).join(" ").gsub(/\s+/, " ").strip
-    { "title" => d["title"], "lang" => d["lang"], "text" => content, "url" => p.url,
+    { "title" => d["title"], "lang" => d["lang"], "text" => content, "url" => p.url, "route" => d["route"],
       "versions" => d["original_lang"] ? d["versions"] : nil, "section" => d["t"][d["section"]] }
   end
   index.output = JSON.generate(entries)

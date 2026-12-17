@@ -13,7 +13,7 @@ layout: default
 <progress id="progress" max="100" value="0" aria-label="{{ page.t.progress }}"></progress>
 <article id="main" tabindex="-1" class="article">
   <header class="story-head">
-    <a class="kicker" href="{{ return_path | relative_url }}">{{ return_label | escape }}</a>
+    <a class="kicker"{% if section == 'writings' %} data-essay-return{% endif %} href="{{ return_path | relative_url }}">{{ return_label | escape }}</a>
     <h1 lang="{{ page.original_lang }}">{{ page.title | escape }}</h1>
     <div class="meta">
       <span>{{ page.t.published }} <time datetime="{{ page.date | date: '%F' }}">{{ page.date | site_date: page.lang }}</time></span>

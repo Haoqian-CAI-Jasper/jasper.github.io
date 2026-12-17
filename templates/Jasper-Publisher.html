@@ -166,7 +166,7 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 <section>
 <details id="advanced"><summary>网址与文件夹名称</summary>
 <label>网址短名<input id="slug" maxlength="72" pattern="[a-z0-9]+(-[a-z0-9]+)*" required autocomplete="off"></label>
-<p class="hint">自动生成，可改成小写英文、数字和短横线。不同投稿要用不同的短名。更新旧稿时保留原短名。</p></details>
+<p class="hint">自动生成，可改成小写英文、数字和短横线。不同投稿要用不同的短名。首次导出后短名保持不变。更新旧稿时保留原短名。</p></details>
 <div class="end"><button type="submit" class="primary" id="save">导出投稿包 ↓</button><span class="hint">在本机处理，不会自动发布</span></div>
 </section>
 </fieldset>
@@ -219,9 +219,9 @@ function essayCategory(value){
   return 'others';
 }
 const previewCopy = {
-  'zh-Hans':{...titles,unnamed:'未命名',read:'在线阅读 · PDF',open:'打开 PDF ↗',choose:'选择 PDF 后可在此预览',photos:'添加照片后，将按顺序显示照片和配文',after:'相册后记'},
-  'zh-Hant':{projects:'項目',writings:'隨筆',photography:'相冊',unnamed:'未命名',read:'在線閱讀 · PDF',open:'打開 PDF ↗',choose:'選擇 PDF 後可在此預覽',photos:'添加照片後，將按順序顯示照片和配文',after:'相冊後記'},
-  en:{projects:'Projects',writings:'Essays',photography:'Photo Albums',unnamed:'Untitled ',read:'Read online · PDF',open:'Open PDF ↗',choose:'Choose a PDF to preview it here',photos:'Add photos to preview them with their captions',after:'Album notes'}
+  'zh-Hans':{...titles,unnamed:'未命名',read:'在线阅读 · PDF',open:'打开 PDF ↗',choose:'选择 PDF 后可在此预览',external:'当前浏览器无法内嵌预览，请点击上方的“打开 PDF”查看原件。',photos:'添加照片后，将按顺序显示照片和配文',after:'相册后记'},
+  'zh-Hant':{projects:'項目',writings:'隨筆',photography:'相冊',unnamed:'未命名',read:'在線閱讀 · PDF',open:'打開 PDF ↗',choose:'選擇 PDF 後可在此預覽',external:'目前的瀏覽器無法內嵌預覽，請點擊上方的「打開 PDF」查看原檔。',photos:'添加照片後，將按順序顯示照片和配文',after:'相冊後記'},
+  en:{projects:'Projects',writings:'Essays',photography:'Photo Albums',unnamed:'Untitled ',read:'Read online · PDF',open:'Open PDF ↗',choose:'Choose a PDF to preview it here',external:'Inline preview is unavailable. Select “Open PDF” above to view the file.',photos:'Add photos to preview them with their captions',after:'Album notes'}
 };
 // 地点原文和对应的三语字段分开。原文为空时不保留任何旧地点。
 const locales=['en','zh-Hans','zh-Hant'];
@@ -296,7 +296,7 @@ function preview() {
   $('heading').textContent=text('title')||copy.unnamed+copy[section];
   $('readerLabel').textContent=copy.read;
   $('open').textContent=copy.open;
-  $('blankLabel').textContent=copy.choose;
+  $('blankLabel').textContent=pdf && navigator.pdfViewerEnabled===false ? copy.external : copy.choose;
   $('photoBlank').textContent=copy.photos;
   $('closing').querySelector('h3').textContent=copy.after;
   const names=placeNames();
@@ -326,22 +326,22 @@ document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>changeSecti
 $('theme').onclick=()=>{$('theme').textContent=$('preview').classList.toggle('dark')?'切换浅色':'切换深色'};
 form.oninput=()=>{status('');preview()};
 $('uploaded').addEventListener('change',()=>{if(slugAuto) $('slug').value=slugFor()});
+// 换文件时立即解除旧附件，避免新文件读入失败后仍导出上一份 PDF。
+let pdfRevision=0;
 function setPDF(file) {
+  pdfRevision++;
   if(pdfURL) URL.revokeObjectURL(pdfURL);
   pdf=file;
   pdfURL=file?URL.createObjectURL(file.slice(0,file.size,'application/pdf')):'';
   $('pdfLabel').textContent=file?file.name+'  ·  '+(file.size/1048576).toFixed(2)+' MB':'选择或拖入一份 PDF';
-  $('pdfBlank').hidden=!!file;
-  $('reader').hidden=$('open').hidden=!file;
-  if(file){
-    $('open').href=pdfURL;
-    if(navigator.pdfViewerEnabled===false){
-      $('pdfBlank').hidden=false;
-      $('pdfBlank').querySelector('span').textContent='这个浏览器不能内嵌预览，可点击上方“打开 PDF”检查原件。';
-      $('reader').hidden=true;
-    }else $('reader').src=pdfURL;
-  }
-  else{$('pdfBlank').querySelector('span').textContent='选择 PDF 后可在此预览';$('open').removeAttribute('href');$('reader').removeAttribute('src')}
+  const inline=!!file && navigator.pdfViewerEnabled!==false;
+  $('pdfBlank').hidden=inline;
+  $('reader').hidden=!inline;
+  $('open').hidden=!file;
+  if(file)$('open').href=pdfURL;
+  else $('open').removeAttribute('href');
+  if(inline)$('reader').src=pdfURL;
+  else $('reader').removeAttribute('src');
 }
 async function checkPDF(file){
   if(!file||await file.slice(0,5).text()!=='%PDF-')throw Error('请选择有效的 PDF 文件。');
@@ -349,12 +349,18 @@ async function checkPDF(file){
 $('pdf').onchange=async e=>{
   const file=e.target.files[0]; e.target.value='';
   if(!file)return;
+  setPDF(null);
+  const revision=pdfRevision;
+  preview();
   try{
     await checkPDF(file);
+    if(revision!==pdfRevision)return;
     setPDF(file);
     if(!text('title'))$('title').value=file.name.replace(/\.pdf$/i,'');
     status('');preview();
-  }catch(err){status(err.message,true)}
+  }catch(err){
+    if(revision===pdfRevision)status(err.message+' 当前没有附加 PDF，请重新选择。',true);
+  }
 };
 function makePhoto(file,caption='',alt='') {
   if(!file||!/\.(jpe?g|png|webp)$/i.test(file.name))throw Error('请选择 JPG、PNG 或 WebP 照片。');
@@ -541,6 +547,8 @@ form.onsubmit=async e=>{
     const blob=await archive(entries);
     const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=slug+'.zip';
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    // 首次导出后固定此稿的目录。后续修改日期、分类或重新导出不会创建另一篇。
+    slugAuto=false;
     status('已生成 '+link.download+'。解压后将 '+root+' 放入仓库，再提交并推送。下一篇请点击“新建”。');
   }catch(err){status(err.message,true)}
   finally{busy=false;$('fields').disabled=$('new').disabled=$('import').disabled=$('export').disabled=false}
