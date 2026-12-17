@@ -192,8 +192,8 @@ a.kicker:hover {text-decoration:underline;text-underline-offset:.3em}
 .portals a > .icon:last-child,.line-link > svg {margin-left:auto;color:var(--soft);transition:transform .15s}
 .portals a:hover > .icon:last-child,.line-link:hover > svg {transform:translateX(3px);color:var(--accent)}
 .ordinal {font:italic 400 1.4rem var(--serif);color:var(--accent)}
-.personal .portals a {min-height:96px}
-.personal .portals h2 {font-size:clamp(1.8rem,3vw,2.4rem)}
+.personal-index .portals a {min-height:96px}
+.personal-index .portals h2 {font-size:clamp(1.8rem,3vw,2.4rem)}
 .block {border-top:1px solid var(--line);padding:28px 0}
 .block h2 {margin-bottom:16px}
 .block h3 {margin:20px 0 12px}
@@ -527,7 +527,7 @@ html:has(dialog[open]) {overflow:hidden}
   .colophon {margin-top:20px}
   .foot-in {flex-direction:column;justify-content:center;gap:4px;font-size:.78rem;padding:18px 0}
   .portals {grid-template-columns:1fr}
-  .portals a,.personal .portals a {min-height:84px}
+  .portals a,.personal-index .portals a {min-height:84px}
   .section-head,.story-head {margin-bottom:28px}
   .section,.article {padding-top:38px}
   .section-head h1 {font-size:2.65rem}
