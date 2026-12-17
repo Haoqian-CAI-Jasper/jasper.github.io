@@ -83,7 +83,7 @@ module Jasper
       @nav = @data.fetch("navigation")
       @profile = @data.fetch("profile")
       @data["languages"] = LANGS
-      @data["top"] = %w[home academics teaching personal cv]
+      @data["top"] = %w[home academics personal teaching cv]
       @parents = {}
       @nav.each { |key, item| Array(item["children"]).each { |child| @parents[child] = key } }
       @ui = LANGS.keys.to_h do |lang|
