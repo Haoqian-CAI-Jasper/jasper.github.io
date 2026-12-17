@@ -2,6 +2,8 @@
 
 Haoqian Cai (Jasper) 的三语个人网站。基于上传的 al-folio v1 项目，沿用 Jekyll 4.4.1、`al_folio_core 1.0.15` 的默认布局、Tailwind 4.1.18、`al_math`、`al_rtl`、Jekyll Scholar 和 Sitemap。中文界面与英文界面共用内容源。主页默认英文和深色。
 
+**添加个人推送**，请在电脑浏览器中打开 [Jasper-Publisher.html](templates/Jasper-Publisher.html)。按[投稿步骤](MAINTENANCE_CN.md)导出 ZIP，解压后合并其中的 _pushes 目录并提交。网站自动生成三语推送列表、阅读页和相册。既有的 Markdown 页面仍可使用。
+
 **只想在 Windows 上发布**，直接按[部署手册](DEPLOYMENT_CN.md)开头的 GitHub Desktop 流程操作即可。工作流自动选择 Ruby 3.3 系列可用的补丁版。
 
 **首次使用**可按以下顺序阅读。
@@ -36,13 +38,17 @@ bundle exec ruby test/check.rb
 | 路径 | 用途 |
 | --- | --- |
 | `_pages/`、`_data/` | 固定页入口、导航、三语文字、资料与结构化内容 |
-| `_notes/`、`_research/`、`_bibliography/` | 数学笔记、研究、BibTeX |
-| `_teachings/`、`_projects/`、`_posts/`、`_extras/` | 讲义、项目、文章、其他 |
+| `_notes/`、`_research/`、`_bibliography/` | 学习笔记、学术成果、BibTeX |
+| `_teachings/`、`_projects/`、`_posts/`、`_extras/` | 讲义、项目、随笔、其他 |
 | `_plugins/jasper.rb` | 多语言路由、内容索引、公式环境、相册检查、SEO 数据 |
 | `_includes/`、`_layouts/` | 个人站视图及主题局部覆盖 |
 | `assets/` | 字体、头像、图标、样式、脚本、图片、附件和 MathJax |
 | `bin/`、`test/` | 辅助处理脚本与可复现检查 |
 | `.github/workflows/deploy.yml` | 一条构建、验证并发布到 gh-pages 的工作流 |
+
+## PDF 阅读器
+
+个人栏目的 PDF 使用本地 PDF.js 5.6.205。原件链接和下载按钮独立于阅读器。阅读器仅在打开 PDF 详情页时载入。组件的 [Apache 2.0 许可](assets/pdfjs/LICENSE)、[说明](assets/pdfjs/NOTICE.txt) 与字体、字符映射和解码器的许可一并保留在 assets/pdfjs 目录。
 
 ## 署名与许可
 

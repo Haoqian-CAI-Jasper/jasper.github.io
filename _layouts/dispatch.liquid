@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{% assign post = page.record %}
+{% assign summary = post.description | local: page.lang %}
+{% assign pdf_path = post.pdf | relative_url %}
+<article id="main" tabindex="-1" class="section document-post">
+  <header class="section-head">
+    <a class="kicker" href="{{ page.links[page.section] | relative_url }}">{{ page.t[page.section] }}</a>
+    <h1>{{ page.title | escape }}</h1>
+    {% include post-date.liquid item=post %}
+    {% if summary != '' %}<p>{{ summary | escape }}</p>{% endif %}
+  </header>
+  <div class="document-bar">
+    <span>{{ page.t.read_online }} · PDF</span>
+    <div class="file-actions">
+      <a href="{{ pdf_path }}" target="_blank" rel="noopener">{{ page.t.open_pdf }} {% include icon.liquid name="external" %}</a>
+      <a href="{{ pdf_path }}" download>{{ page.t.download }} ↓</a>
+    </div>
+  </div>
+  <div class="document-reader" data-pdf="{{ pdf_path }}" data-load="{{ page.t.loading }}" data-fail="{{ page.t.pdf_fallback }}">
+    <div class="page-tools" hidden>
+      <div>
+        <button type="button" data-prev aria-label="{{ page.t.prev_sheet }}" title="{{ page.t.prev_sheet }}">←</button>
+        <input type="number" min="1" value="1" inputmode="numeric" aria-label="{{ page.t.page_number }}">
+        <span aria-live="polite" class="page-count"></span>
+        <button type="button" data-next aria-label="{{ page.t.next_sheet }}" title="{{ page.t.next_sheet }}">→</button>
+      </div>
+      <div>
+        <button type="button" data-out aria-label="{{ page.t.zoom_out }}" title="{{ page.t.zoom_out }}">−</button>
+        <button type="button" data-fit title="{{ page.t.fit_width }}" aria-label="{{ page.t.fit_width }}">100%</button>
+        <button type="button" data-in aria-label="{{ page.t.zoom_in }}" title="{{ page.t.zoom_in }}">+</button>
+      </div>
+    </div>
+    <div class="page-body" tabindex="0" role="region" aria-label="{{ page.title | escape }} · PDF" hidden></div>
+    <div class="document-help" role="status">
+      <span>{{ page.t.pdf_fallback }}</span> <a href="{{ pdf_path }}" class="accent" target="_blank" rel="noopener">{{ page.t.open_pdf }} ↗</a>
+    </div>
+    <noscript><iframe src="{{ pdf_path }}" title="{{ page.title | escape }} · PDF"></iframe></noscript>
+  </div>
+  <script type="module" src="{{ '/assets/js/pdf-reader.js' | relative_url }}"></script>
+</article>

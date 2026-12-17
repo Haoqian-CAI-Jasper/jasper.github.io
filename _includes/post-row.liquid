@@ -1,0 +1,24 @@
+{% assign rec = include.item %}
+{% assign post_path = rec.route | prepend: page.prefix | relative_url %}
+{% assign post_name = rec.title | local: page.lang %}
+{% assign summary = rec.description | local: page.lang %}
+<article class="entry post-row" data-category="{{ rec.category | escape }}" data-tags="[]">
+  <a class="post-link" href="{{ post_path }}">
+    {% if rec.pdf %}
+      <span class="pdf-mark" aria-hidden="true">PDF</span>
+    {% else %}
+      <img class="post-cover" src="{{ rec.cover | relative_url }}" alt="{{ post_name | escape }}">
+    {% endif %}
+    <div class="post-heading">
+      {% if page.section == 'personal' %}<span class="post-kind">{{ page.t[rec.section] }}</span>{% endif %}
+      <h3>{{ post_name | escape }}</h3>
+      {% include post-date.liquid item=rec %}
+      {% if summary != '' %}<p>{{ summary | escape }}</p>{% endif %}
+    </div>
+  </a>
+  {% if rec.pdf %}
+    <a class="post-open" href="{{ rec.pdf | relative_url }}" target="_blank" rel="noopener" aria-label="{{ page.t.open_pdf }} · {{ post_name | escape }}">{{ page.t.open_pdf }} {% include icon.liquid name="external" %}</a>
+  {% else %}
+    <a class="post-open" href="{{ post_path }}" aria-label="{{ page.t.open_album }} · {{ post_name | escape }}">{{ page.t.open_album }} {% include icon.liquid name="arrow" %}</a>
+  {% endif %}
+</article>

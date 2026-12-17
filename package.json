@@ -2,7 +2,7 @@
   "name": "jasper-website-checks",
   "private": true,
   "scripts": {
-    "check": "node --check assets/js/jasper.js && node --check assets/js/reader.js",
+    "check": "node --check assets/js/jasper.js && node --check assets/js/reader.js && node --check assets/js/pdf-reader.js",
     "test": "node test/browser.cjs"
   },
   "devDependencies": {

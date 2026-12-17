@@ -2,6 +2,10 @@
 
 本交付为本地修改版。没有修改 GitHub 仓库、Pages 设置、DNS、Actions 或邮件偏好。以下步骤供站主决定发布时执行。工作流仅在推送到指定默认分支或手动运行后才会部署。
 
+## 更新已有网站
+
+使用本次增量包或发布新投稿时，按[中文维护手册](MAINTENANCE_CN.md)第一节操作即可。已有仓库请保留 .git。下文的首次整包替换流程只适用于初次部署。
+
 ## Windows 首次发布，使用 GitHub Desktop
 
 先确认用的是修订包。本文包含本节，且 `.github/workflows/deploy.yml` 中为 `ruby-version: "3.3"`。GitHub 会自动安装 Ruby 3.3 系列的可用补丁版本。仅发布时本机无需安装 Ruby、Jekyll 或 Node.js。下面与第 3 节命令行方案二选一。

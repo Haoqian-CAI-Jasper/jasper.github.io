@@ -3,6 +3,7 @@ require "nokogiri"
 require "json"
 require "cgi"
 require "date"
+require_relative "pushes"
 
 # al-folio 的 default 布局仍负责页面外壳。这里集中生成路径、三语界面、内容索引。
 module Jasper
@@ -60,6 +61,7 @@ module Jasper
   end
 
   class Pages < Jekyll::Generator
+    include Jasper::Pushes
     priority :high
 
     def generate(site)
@@ -80,6 +82,7 @@ module Jasper
       end
       inspect_photos
       generate_entries
+      add_pushes
       # 固定页只维护一份。遍历副本，避免把刚加入的中文页再生成一遍。
       site.pages.dup.each do |page|
         next unless (key = page.data["section"])
@@ -99,7 +102,7 @@ module Jasper
             raise "课程状态必须为 current 或 archive" unless %w[current archive].include?(record["status"])
           else
             record.fetch("photos").each do |photo|
-              %w[src alt title].each { |k| raise "相册 #{slug} 缺少 #{k}" if photo[k].to_s.strip.empty? }
+              %w[src alt].each { |k| raise "相册 #{slug} 缺少 #{k}" if photo[k].to_s.strip.empty? }
             end
           end
           record["route"] = "#{@nav[section]['path']}#{slug}/"
@@ -194,6 +197,10 @@ module Jasper
         profile = @profile.transform_values { |v| v.is_a?(Array) && v.empty? ? nil : Jasper.local(v, lang) }
         about = profile["bio"].gsub(/\{(major|university|department|level)\}/) { profile.fetch(Regexp.last_match(1)) }
         desc = base["description"] || (section == "home" ? about : "#{title} · #{name}")
+        if base.dig("record", "push")
+          summary = Jasper.local(base["record"]["description"], lang)
+          desc = summary unless summary.empty?
+        end
         data = base.merge("lang" => lang, "prefix" => prefix, "links" => links, "versions" => versions, "locale" => locale,
                           "route" => route, "t" => tr, "jasper" => true, "section" => section, "title" => title,
                           "profile" => profile, "bio" => about, "parent" => @parents[section],
@@ -216,7 +223,7 @@ module Jasper
                  "alternateName" => @profile["name"].drop(1), "image" => root + @profile["portrait"],
                  "affiliation" => { "@type" => "CollegeOrUniversity", "name" => @profile["university"].first } }
       type = case data["layout"]
-             when "article" then data["section"] == "writings" ? "BlogPosting" : "Article"
+             when "article", "dispatch" then data["section"] == "writings" ? "BlogPosting" : "Article"
              when "album" then "ImageGallery"
              when "about" then "ProfilePage"
              else "WebPage"
@@ -229,6 +236,9 @@ module Jasper
         item["headline"] = data["title"]
         item["datePublished"] = data["date"].strftime("%F")
         item["dateModified"] = (data["last_modified_at"] || data["date"]).to_s[0, 10]
+      end
+      if data["layout"] == "dispatch"
+        item["encoding"] = { "@type" => "MediaObject", "contentUrl" => root + data["record"]["pdf"], "encodingFormat" => "application/pdf" }
       end
       item["image"] = root + (data["cover"] || @site.config["og_image"])
       { "@context" => "https://schema.org", "@graph" => [

@@ -21,7 +21,8 @@
       <p hidden role="status">{{ page.t.no_results }}</p>
     </div>
   {% endif %}
-  <div class="{% if page.section == 'projects' %}card-grid{% else %}entries{% endif %}">
+  {% assign posts = items | where: 'push', true %}
+  <div class="{% if page.section == 'projects' and posts.size == 0 %}card-grid{% else %}entries{% endif %}">
     {% for item in items %}{% include card.liquid item=item %}{% endfor %}
   </div>
 {% endif %}

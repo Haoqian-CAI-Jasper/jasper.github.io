@@ -22,6 +22,12 @@ layout: default
         </a>
       {% endfor %}
     </div>
+    {% if key == 'personal' and site.data.recent_pushes.size > 0 %}
+      <section class="latest-posts">
+        <h2>{{ page.t.recent_pushes }}</h2>
+        <div class="entries">{% for item in site.data.recent_pushes %}{% include post-row.liquid item=item %}{% endfor %}</div>
+      </section>
+    {% endif %}
   {% elsif key == 'not_found' %}
     <a class="accent" href="{{ page.links.home | relative_url }}">{{ page.t.go_home }} →</a>
   {% elsif key == 'publications' %}

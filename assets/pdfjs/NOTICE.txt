@@ -1,0 +1,4 @@
+PDF.js 5.6.205 (pdfjs-dist)
+Copyright the Mozilla Foundation and contributors. Distributed under the Apache License 2.0.
+The legacy JavaScript ES modules were copied unchanged with .js extensions for module MIME compatibility.
+See LICENSE and the license files in cmaps, iccs, standard_fonts and wasm for the bundled components.

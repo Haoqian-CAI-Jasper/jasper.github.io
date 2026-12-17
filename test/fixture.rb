@@ -5,6 +5,7 @@ require "yaml"
 require "date"
 require "tmpdir"
 require "open3"
+require "json"
 include FileUtils
 root = File.expand_path("..", __dir__)
 Dir.chdir(root)
@@ -41,10 +42,14 @@ end
 
 # 有效的一页 PDF，仅供预览和下载测试，不引用外部文件。
 pdf = +"%PDF-1.4\n"
-objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
+objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Count 2 /Kids [3 0 R 5 0 R] >>",
            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 120 130] /Resources << >> /Contents 4 0 R >>"]
 stream = "0.9 0.6 0.7 rg 10 10 100 110 re f\n"
 objects << "<< /Length #{stream.bytesize} >>\nstream\n#{stream}endstream"
+second = "BT /F1 12 Tf 12 60 Td (Page two) Tj ET\n"
+objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 120 130] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>"
+objects << "<< /Length #{second.bytesize} >>\nstream\n#{second}endstream"
+objects << "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
 offsets = []
 objects.each_with_index { |obj, i| offsets << pdf.bytesize; pdf << "#{i + 1} 0 obj\n#{obj}\nendobj\n" }
 start = pdf.bytesize
@@ -72,4 +77,26 @@ File.write("#{where}/_projects/test.md", template("project.md").sub("featured: f
   text += "\n\n## 测试小节\n\n固定原文 QA-searchable\n\n" + ("阅读进度测试。 " * 450)
   File.write("#{where}/_posts/2025-01-0#{n}-essay-#{n}.md", text)
 end
+
+# 投稿文件和附件仅写入 output/fixture。顺序刻意与公开显示的日期不同。
+def push(where, slug, fields)
+  dir = File.join(where, "_pushes", slug)
+  mkdir_p(dir)
+  info = { "published" => true, "title" => "QA #{slug}", "location" => ["Harbour", "港湾", "港灣"],
+           "edited_on" => "2024-07-02", "uploaded_on" => "2025-08-09", "show_date" => "uploaded_on" }
+  File.write("#{dir}/post.json", JSON.pretty_generate(info.merge(fields)))
+  dir
+end
+%w[projects writings].each do |section|
+  dir = push(where, "pdf-#{section}", "section" => section, "pdf" => "document.pdf", "show_date" => "edited_on",
+             "featured" => section == "projects", "category" => "travel", "description" => "QA PDF")
+  cp("#{where}/assets/files/handout.pdf", dir + "/document.pdf")
+end
+dir = push(where, "photo-test", "section" => "photography", "uploaded_on" => "2025-09-28",
+           "title" => ["QA Series", "测试图集", "測試圖集"], "description" => "QA photographs",
+           "photos" => (1..9).map { |n| { "src" => "p#{n}.jpg", "caption" => "Caption #{n}", "alt" => "QA image #{n}" } },
+           "afterword" => "First paragraph.\n\nSecond paragraph.\n<escaped> & punctuation.")
+(1..9).each { |n| cp("#{where}/assets/photos/album/#{n.odd? ? 'one' : 'two'}.jpg", "#{dir}/p#{n}.jpg") }
+dir = push(where, "unpublished", "published" => false)
+File.binwrite(dir + "/draft.pdf", pdf)
 puts "Fixture source: #{where}"

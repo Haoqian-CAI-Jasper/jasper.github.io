@@ -1,15 +1,26 @@
 ---
 layout: default
 ---
-<div id="main" tabindex="-1" class="section">
+{% assign album = page.record %}
+{% assign summary = album.description | local: page.lang %}
+{% assign afterword = album.afterword | local: page.lang | default: '' | strip %}
+<div id="main" tabindex="-1" class="section album-story">
   <header class="section-head">
     <a class="kicker" href="{{ page.links.photography | relative_url }}">{{ page.t.photography }}</a>
     <h1>{{ page.title | escape }}</h1>
-    {% include photo-meta.liquid record=page.record %}
-    <p>{{ page.record.description | local: page.lang | escape }}</p>
+    {% if album.push %}{% include post-date.liquid item=album %}{% else %}{% include photo-meta.liquid record=album %}{% endif %}
+    {% if summary and summary != '' %}<p>{{ summary | escape }}</p>{% endif %}
+    <div class="album-rule" aria-hidden="true"></div>
   </header>
-  <div class="masonry">
-    {% for photo in page.record.photos %}{% include photo.liquid photo=photo %}{% else %}{% include empty.liquid %}{% endfor %}
+  {% assign count = album.photos.size %}
+  <div class="photo-grid{% if count >= 5 %} with-lead{% elsif count == 1 %} single{% elsif count == 3 %} triptych{% endif %}">
+    {% for photo in album.photos %}{% include photo.liquid photo=photo %}{% else %}{% include empty.liquid %}{% endfor %}
   </div>
+  {% if afterword != '' %}
+    <section class="afterword">
+      <h2>{{ page.t.album_text }}</h2>
+      <div>{{ afterword | escape }}</div>
+    </section>
+  {% endif %}
   <p class="rights">© {{ page.profile.name | escape }} · {{ page.t.rights }}</p>
 </div>

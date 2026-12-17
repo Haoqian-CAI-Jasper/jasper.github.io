@@ -10,7 +10,9 @@
         <img src="{{ record.cover | default: first_photo.src | relative_url }}" alt="{{ record.title | local: page.lang | escape }}">
         <div class="entry-text">
           <h2>{{ record.title | local: page.lang | escape }}</h2>
-          {% include photo-meta.liquid record=record %}
+          {% if record.push %}{% include post-date.liquid item=record %}{% else %}{% include photo-meta.liquid record=record %}{% endif %}
+          {% assign intro = record.description | local: page.lang %}
+          {% if intro and intro != '' %}<p>{{ intro | escape }}</p>{% endif %}
         </div>
       </a>
     {% endfor %}

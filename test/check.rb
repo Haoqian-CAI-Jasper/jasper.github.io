@@ -100,7 +100,7 @@ end
 dest.glob("assets/**/*.css").each do |file|
   file.read.scan(/url\(['"]?([^'")]+)['"]?\)/).flatten.each { |url| paths.call(url, file) unless url.start_with?("#") }
 end
-%w[templates test bin docs Gemfile _data README.md MAINTENANCE_CN.md DEPLOYMENT_CN.md CHANGELOG.md assets/img/证件照.jpg].each do |item|
+%w[templates test bin docs _pushes Gemfile _data README.md MAINTENANCE_CN.md DEPLOYMENT_CN.md CHANGELOG.md assets/img/证件照.jpg].each do |item|
   failures.call(item, "unexpected published file") if (dest + item).exist?
 end
 abort errors.uniq.join("\n") unless errors.empty?
