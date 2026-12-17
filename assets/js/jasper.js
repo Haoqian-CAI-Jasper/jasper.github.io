@@ -199,7 +199,7 @@
     filters.addEventListener('change', filter);
     filter();
   }
-  // 年份来自构建时的上传日期，卡片上可另选展示初次编辑日期。
+  // 随笔按初次编辑年份归档，卡片上可另选展示上传日期。
   const essayFilters = one('[data-essay-filters]');
   if (essayFilters) {
     const year = one('#category', essayFilters);
