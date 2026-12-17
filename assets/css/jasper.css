@@ -81,7 +81,7 @@ html {overflow-x:clip}
 /* 首页。曲线在头像后面，窄屏时曲线随图片移动。 */
 .intro {display:grid;grid-template-columns:minmax(0,1fr) 29%; gap:4%;position:relative;isolation:isolate;align-items:center;
   padding:clamp(48px,5vw,72px) 0}
-.intro:before,.personal .section-head:before {content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;
+.intro:before {content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;
   mask:url("../img/curves.svg") center / 100% 100% no-repeat; background:linear-gradient(90deg,transparent,var(--accent) 44%,var(--accent) 75%,transparent);
   opacity:var(--wave)}
 .intro:before {inset:auto auto auto 46%;top:50%;transform:translateY(-50%);width:min(94%,calc(50vw + 4% - 10px));height:100%;mask-position:left center;mask-size:min(83vw,1015px) auto}
@@ -191,16 +191,6 @@ a.kicker:hover {text-decoration:underline;text-underline-offset:.3em}
 .portals a > .icon:first-child {width:30px;height:30px;color:var(--accent)}
 .portals a > .icon:last-child,.line-link > svg {margin-left:auto;color:var(--soft);transition:transform .15s}
 .portals a:hover > .icon:last-child,.line-link:hover > svg {transform:translateX(3px);color:var(--accent)}
-.personal .section-head {min-height:clamp(260px,27vw,376px);border-radius:14px;overflow:hidden;isolation:isolate;
-  display:flex;align-items:flex-end;position:relative;background:var(--wash);padding:clamp(24px,5vw,66px)}
-.personal .section-head:before {opacity:.6;mask-size:cover;mask-position:center;transform:rotate(-8deg) scale(1.26);
-  background:linear-gradient(110deg,transparent 20%,var(--accent) 68%,var(--accent))}
-.personal .section-head:after {content:"";position:absolute;inset:0;z-index:-2;background:
-  radial-gradient(ellipse at 85% 30%,#d3889f40,transparent 50%),linear-gradient(42deg,var(--bg),transparent 90%)}
-.personal .section-head h1 {font-size:clamp(4rem,8vw,7.5rem);font-weight:400;line-height:1}
-.personal .backdrop {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.personal .backdrop + h1 {z-index:1;color:white}
-.personal .section-head:has(.backdrop):after {z-index:0;background:linear-gradient(20deg,#100b10e6,transparent 85%)}
 .ordinal {font:italic 400 1.4rem var(--serif);color:var(--accent)}
 .personal .portals a {min-height:96px}
 .personal .portals h2 {font-size:clamp(1.8rem,3vw,2.4rem)}
@@ -538,12 +528,10 @@ html:has(dialog[open]) {overflow:hidden}
   .foot-in {flex-direction:column;justify-content:center;gap:4px;font-size:.78rem;padding:18px 0}
   .portals {grid-template-columns:1fr}
   .portals a,.personal .portals a {min-height:84px}
-  .personal .section-head {min-height:225px}
   .section-head,.story-head {margin-bottom:28px}
   .section,.article {padding-top:38px}
   .section-head h1 {font-size:2.65rem}
   .section-head h1:lang(zh) {font-size:2.1rem}
-  .personal .section-head h1 {font-size:3.7rem}
   .line-link {gap:10px;flex-wrap:wrap}
   .line-link span {min-width:76%}
   .line-link small {order:3;max-width:none;width:100%}
