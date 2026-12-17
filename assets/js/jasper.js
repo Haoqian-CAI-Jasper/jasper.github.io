@@ -100,13 +100,16 @@
   function render() {
     if (!records) return;
     const terms = normalize(box.value).split(' ').filter(Boolean);
-    const list = [];
+    // 同一条路由只显示一个最相关的语言版本；同名的不同作品仍可分开检索。
+    const matches = new Map();
     for (const item of records) {
       if (!terms.length && (item.lang !== lang || item.versions)) continue;
       if (!terms.every(t => item.haystack.includes(t))) continue;
       const score = (item.lang === lang ? 3 : 0) + terms.reduce((n, t) => n + (item.heading.includes(t) ? 10 : 0), 0);
-      list.push({ item, score });
+      const key = item.route || item.url;
+      if (!matches.has(key) || score > matches.get(key).score) matches.set(key, { item, score });
     }
+    const list = Array.from(matches.values());
     const frag = document.createDocumentFragment();
     list.sort((a, b) => b.score - a.score).forEach(({ item }) => {
       const link = document.createElement('a');
@@ -217,32 +220,41 @@
     filters.addEventListener('change', filter);
     filter();
   }
-  // 随笔按初次编辑年份归档，卡片上可另选展示上传日期。
+  // 筛选条件随当前网址传递，刷新、切换语言或从文章返回时保持一致。
   const essayFilters = one('[data-essay-filters]');
+  const essayReturn = one('[data-essay-return]');
+  const filterKeys = ['genre', 'year', 'tag'];
+  function withFilters(url, filters) {
+    for (const key of filterKeys) {
+      const value = filters.get(key);
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    return url.href;
+  }
+  if (essayReturn) {
+    const query = new URLSearchParams(location.search);
+    for (const link of [essayReturn, ...all('[data-lang]')]) link.href = withFilters(new URL(link.href), query);
+  }
   if (essayFilters) {
     const year = one('#essay-year', essayFilters);
+    const tag = one('#tag', essayFilters);
     const genres = one('.essay-genres', essayFilters);
     const choices = all('[data-genre]', genres);
+    const links = all('[data-lang], .essay-year .post-link, .essay-year a.entry');
     let genre = '';
-    for (const button of choices) {
-      button.addEventListener('click', () => {
-        genre = button.dataset.genre === genre ? '' : button.dataset.genre;
-        for (const other of choices) {
-          const active = other.dataset.genre === genre;
-          other.setAttribute('aria-pressed', String(active));
-          if (active) other.title = genres.dataset.clearLabel;
-          else other.removeAttribute('title');
-        }
-        filterEssays();
-      });
-    }
-    const tag = one('#tag', essayFilters);
     const groups = all('.essay-year').map(group => ({
       group,
       entries: all('.entry', group).map(item => ({item, tags:JSON.parse(item.dataset.tags || '[]') || []}))
     }));
     function filterEssays() {
-      const selected = tag?.value;
+      const selected = tag?.value || '';
+      for (const button of choices) {
+        const active = button.dataset.genre === genre;
+        button.setAttribute('aria-pressed', String(active));
+        if (active) button.title = genres.dataset.clearLabel;
+        else button.removeAttribute('title');
+      }
       let any = false;
       for (const {group, entries} of groups) {
         let count = 0;
@@ -256,10 +268,31 @@
         if (!group.hidden) any = true;
       }
       one('[role=status]', essayFilters).hidden = any;
+      const filters = new URLSearchParams({genre, year:year.value, tag:selected});
+      const url = withFilters(new URL(location.href), filters);
+      if (url !== location.href) history.replaceState(history.state, '', url);
+      for (const link of links) link.href = withFilters(new URL(link.href), filters);
+    }
+    function restoreFilters() {
+      const query = new URLSearchParams(location.search);
+      genre = choices.find(el => el.dataset.genre === query.get('genre'))?.dataset.genre || '';
+      for (const [select, key] of [[year, 'year'], [tag, 'tag']]) {
+        if (!select) continue;
+        const requested = query.get(key);
+        select.value = Array.from(select.options).some(o => o.value === requested) ? requested : '';
+      }
+      filterEssays();
+    }
+    for (const button of choices) {
+      button.addEventListener('click', () => {
+        genre = button.dataset.genre === genre ? '' : button.dataset.genre;
+        filterEssays();
+      });
     }
     essayFilters.hidden = false;
     essayFilters.addEventListener('change', filterEssays);
-    filterEssays();
+    restoreFilters();
+    window.addEventListener('pageshow', event => { if (event.persisted) restoreFilters(); });
   }
   const views = all('[data-switch] button');
   views.forEach(button => button.addEventListener('click', () => {
