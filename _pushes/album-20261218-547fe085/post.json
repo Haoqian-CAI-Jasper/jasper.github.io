@@ -1,0 +1,64 @@
+{
+  "published": true,
+  "section": "photography",
+  "title": "旅居 · 深圳",
+  "edited_on": "2025-10-13",
+  "uploaded_on": "2026-12-18",
+  "show_date": "uploaded_on",
+  "description": "",
+  "location": [
+    "China·ShenZhen",
+    "中国·深圳",
+    "中國·深圳"
+  ],
+  "afterword": "",
+  "photos": [
+    {
+      "src": "photo-001.jpg",
+      "caption": "",
+      "alt": "封面，由ChatGPT生成"
+    },
+    {
+      "src": "photo-002.jpg",
+      "caption": "2025 10 13 拍摄于南方科技大学",
+      "alt": "拍摄于南方科技大学",
+      "hd": "photo-002-hd.jpg"
+    },
+    {
+      "src": "photo-003.jpg",
+      "caption": "2025 12 14 拍摄于深圳湾公园",
+      "alt": "拍摄于深圳湾公园",
+      "hd": "photo-003-hd.jpg"
+    },
+    {
+      "src": "photo-004.jpg",
+      "caption": "2025 12 14 拍摄于深圳湾公园",
+      "alt": "拍摄于深圳湾公园",
+      "hd": "photo-004-hd.jpg"
+    },
+    {
+      "src": "photo-005.jpg",
+      "caption": "2025 12 27 拍摄于梧桐山山脚",
+      "alt": "拍摄于梧桐山山脚",
+      "hd": "photo-005-hd.jpg"
+    },
+    {
+      "src": "photo-006.jpg",
+      "caption": "2025 12 27 拍摄于梧桐山山顶",
+      "alt": "拍摄于梧桐山山顶",
+      "hd": "photo-006-hd.jpg"
+    },
+    {
+      "src": "photo-007.jpg",
+      "caption": "2026 01 10 拍摄于欢乐港湾",
+      "alt": "拍摄于欢乐港湾",
+      "hd": "photo-007-hd.jpg"
+    },
+    {
+      "src": "2026 12 04 拍摄于南头古城",
+      "caption": "拍摄于南头古城",
+      "alt": "旅居·深圳 · 8",
+      "hd": "photo-008-hd.jpg"
+    }
+  ]
+}
