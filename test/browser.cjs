@@ -273,9 +273,15 @@ async function run(name, url) {
       await key('Escape');
       await go('/zh-cn/personal/photography/');
       await expect(loc('#albums .post-date')).toHaveText('2025-09-28 港湾');
+      await click('#find');
+      await loc('#search input').fill('Caption 2');
+      await expect(loc('#results a')).toHaveCount(1);
+      await expect(loc('#results a')).toHaveAttribute('href',/\/zh-cn\/personal\/photography\/photo-test\/$/);
+      await key('Escape');
       await click('#albums a[href*="photo-test/"]');
       await expect(loc('.photo-grid.with-lead figure')).toHaveCount(9);
       await expect(loc('.photo-grid figcaption').first()).toHaveText('Caption 1');
+      await expect(loc('.photo-grid figcaption').filter({hasText:'Caption 2'})).toHaveCount(2);
       await expect(loc('.afterword')).toContainText('Second paragraph.');
       await expect(loc('.afterword')).toContainText('<escaped>');
       assert.ok(await loc('.afterword').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('.photo-grid').getBoundingClientRect().bottom));

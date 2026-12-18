@@ -141,7 +141,7 @@ module Jasper
       Dir.glob(@site.in_source_dir("assets/photos/**/*")).each do |file|
         next unless File.file?(file)
         bytes = File.binread(file)
-        if !file.match?(/\.(?:jpe?g|png|webp)\z/i) || bytes.match?(/Exif\x00\x00|eXIf|EXIF|iTXt|zTXt|tEXt|XMP |xmpmeta|ns\.adobe\.com|Photoshop 3\.0|IPTC/n)
+        if !file.match?(/\.(?:jpe?g|png|webp)\z/i) || bytes.match?(Pushes::PHOTO_METADATA)
           raise "请用 bin/photo 清理后再发布: #{file}"
         end
       end

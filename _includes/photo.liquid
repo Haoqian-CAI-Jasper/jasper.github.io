@@ -3,7 +3,7 @@
 {% assign caption = include.photo.caption | local: page.lang | default: '' | strip %}
 <figure>
   <a class="zoom" href="{{ include.photo.hd | default: include.photo.src | relative_url }}" aria-label="{{ page.t.expand }} · {{ name | default: alt | escape }}">
-    <img src="{{ include.photo.src | relative_url }}" alt="{{ alt | escape }}"{% if include.photo.width and include.photo.height %} width="{{ include.photo.width }}" height="{{ include.photo.height }}"{% endif %}>
+    <img src="{{ include.photo.src | relative_url }}" alt="{{ alt | escape }}"{% if include.lazy %} loading="lazy"{% endif %}{% if include.photo.width and include.photo.height %} width="{{ include.photo.width }}" height="{{ include.photo.height }}"{% endif %}>
   </a>
   <figcaption>
     {% if name != '' %}<strong>{{ name | escape }}</strong>{% endif %}

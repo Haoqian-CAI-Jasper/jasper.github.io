@@ -408,6 +408,25 @@ $('new').onclick=()=>{
   $('title').focus();
 };
 $('import').onclick=()=>$('folder').click();
+// 先核对全部引用，再创建预览。即使高清图存在，也要单独核对网页图。
+function albumFiles(photos,find){
+  if(!Array.isArray(photos)||!photos.length)throw Error('请在 post.json 的 photos 中填写至少一张照片。');
+  const rows=new Map();
+  photos.forEach((photo,i)=>{
+    const image=key=>{
+      const name=photo?.[key], field='post.json 中第 '+(i+1)+' 张照片的 '+key;
+      if(typeof name!=='string'||!/^[a-z0-9_-]+[.](jpe?g|png|webp)$/i.test(name))
+        throw Error(field+' 只填同目录下的图片文件名。拍摄日期和地点请写在 caption 中。');
+      const file=find(name);
+      if(!file)throw Error(field+' 找不到文件 '+name+'。请检查文件名和大小写。');
+      return file;
+    };
+    const web=image('src'), hd=photo.hd&&photo.hd!==photo.src?image('hd'):null;
+    const key=JSON.stringify([web.name,hd?.name,photo.title,photo.caption,photo.alt]);
+    if(!rows.has(key))rows.set(key,{web,hd,photo});
+  });
+  return [...rows.values()];
+}
 $('folder').onchange=async e=>{
   const files=Array.from(e.target.files);e.target.value='';
   if(!files.length)return;
@@ -421,21 +440,20 @@ $('folder').onchange=async e=>{
     if(!Object.hasOwn(titles,rec.section)||!rec.published||!rec.title||!rec.uploaded_on||!rec.edited_on)
       throw Error('请选择本工具已导出的投稿文件夹。');
     const [place,translations]=parsePlace(rec.location);
-    if([rec.title,rec.description,rec.afterword,...(rec.photos||[]).flatMap(a=>[a.caption,a.alt])].some(v=>Array.isArray(v)))
-      throw Error('此稿含地点以外的三语内容。请直接编辑 post.json，以免其他语种被覆盖。');
-    if((pictures.length||pdf||text('title')||text('location')||text('description')||text('afterword'))&&!confirm('打开投稿将替换当前表单。请先确保新内容已导出。'))return;
     const gallery=rec.section==='photography';
+    const rows=gallery?albumFiles(rec.photos,find):[];
+    if([rec.title,rec.description,rec.afterword,...rows.flatMap(({photo})=>[photo.caption,photo.alt])].some(v=>Array.isArray(v)))
+      throw Error('此稿含地点以外的三语内容。请直接编辑 post.json，以免其他语种被覆盖。');
+    if(rows.some(({photo})=>photo.title))throw Error('此相册有单张照片的标题，请直接编辑 post.json，以免覆盖标题。');
     if(!gallery)await checkPDF(find(rec.pdf));
-    const imported=gallery?rec.photos.map(photo=>{
-      const file=find(photo.hd||photo.src);
-      if(!file)throw Error('未找到照片，请检查投稿文件夹。');
-      const item=makePhoto(file,photo.caption||'',photo.alt||'');
-      // 本工具已生成的照片直接沿用，修改文字或顺序时不重复压缩图片。
-      if(/^photo-[0-9]+[.]jpg$/.test(photo.src)&&find(photo.src)&&(!photo.hd||/^photo-[0-9]+-hd[.]jpg$/.test(photo.hd))){
-        item.saved={web:find(photo.src),hd:photo.hd?file:null};
-      }
+    if((pictures.length||pdf||text('title')||text('location')||text('description')||text('afterword'))&&!confirm('打开投稿将替换当前表单。请先确保新内容已导出。'))return;
+    const imported=rows.map(({web,hd,photo})=>{
+      // 打开已有相册只用网页图预览，避免同时解码整册高清图。
+      const reusable=/^photo-[0-9]+[.]jpg$/.test(web.name)&&(!hd||/^photo-[0-9]+-hd[.]jpg$/.test(hd.name));
+      const item=makePhoto(reusable?web:(hd||web),photo.caption||'',photo.alt||'');
+      if(reusable)item.saved={web,hd};
       return item;
-    }):[];
+    });
     pictures.forEach(item=>URL.revokeObjectURL(item.url));
     pictures=imported;setPDF(gallery?null:find(rec.pdf));
     $('location').value=place;
@@ -447,13 +465,30 @@ $('folder').onchange=async e=>{
     category.value=rec.section==='writings'?essayCategory(rec.category):'prose';
     slugAuto=false;$('slug').value=slug;
     changeSection(rec.section);paintPhotos();
-    status('已打开 '+slug+'。替换原稿时，请用新文件夹整体替换同名文件夹。');
+    const merged=gallery?rec.photos.length-rows.length:0;
+    status('已打开 '+slug+'。'+(merged?'已合并 '+merged+' 条重复照片记录。':'')+'替换原稿时，请用新文件夹整体替换同名文件夹。');
   }catch(err){status(err.message,true)}
 };
+// 逐张读取，完成后立刻释放位图。已导出的照片只验证可读性，保留原文件。
+async function readPicture(file,number,checkOnly=false){
+  try{
+    if(typeof createImageBitmap==='function'){
+      const img=checkOnly?await createImageBitmap(file,{resizeWidth:1,resizeHeight:1}):await createImageBitmap(file);
+      if(checkOnly)img.close();
+      else return img;
+    }else{
+      const img=new Image();
+      img.src=URL.createObjectURL(file);
+      try{await img.decode()}finally{URL.revokeObjectURL(img.src)}
+      if(!checkOnly)return img;
+    }
+  }catch(err){throw Error('第 '+number+' 张照片无法读取，请检查 '+file.name+'。')}
+}
 async function jpeg(img,limit,quality) {
-  const ratio=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));
+  const width=img.naturalWidth||img.width, height=img.naturalHeight||img.height;
+  const ratio=Math.min(1,limit/Math.max(width,height));
   const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+  canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
   const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,canvas.width,canvas.height);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
@@ -520,18 +555,21 @@ form.onsubmit=async e=>{
       rec.afterword=text('afterword');rec.photos=[];
       for(const [i,item] of pictures.entries()){
         status('正在处理第 '+(i+1)+' 张照片，共 '+pictures.length+' 张。');
-        const img=new Image();img.src=item.url;
-        try{await img.decode()}catch(err){throw Error('第 '+(i+1)+' 张照片无法读取，请转换为 JPG 或 PNG。')}
         const base='photo-'+String(i+1).padStart(3,'0');
         const photo={src:base+'.jpg',caption:item.caption.trim(),alt:item.alt.trim()||item.caption.trim()||rec.title+' · '+(i+1)};
         if(item.saved){
+          await readPicture(item.saved.web,i+1,true);
+          if(item.saved.hd)await readPicture(item.saved.hd,i+1,true);
           entries.push([root+photo.src,item.saved.web]);
           if(item.saved.hd){photo.hd=base+'-hd.jpg';entries.push([root+photo.hd,item.saved.hd])}
         }else{
-          entries.push([root+photo.src,await jpeg(img,1600,.89)]);
-          if(Math.max(img.naturalWidth,img.naturalHeight)>1600){
-            photo.hd=base+'-hd.jpg';entries.push([root+photo.hd,await jpeg(img,Infinity,.95)]);
-          }
+          const img=await readPicture(item.file,i+1);
+          try{
+            entries.push([root+photo.src,await jpeg(img,1600,.89)]);
+            if(Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)>1600){
+              photo.hd=base+'-hd.jpg';entries.push([root+photo.hd,await jpeg(img,Infinity,.95)]);
+            }
+          }finally{img.close?.()}
         }
         rec.photos.push(photo);
       }

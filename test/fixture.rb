@@ -110,7 +110,10 @@ end
 end
 dir = push(where, "photo-test", "section" => "photography", "uploaded_on" => "2025-09-28",
            "title" => ["QA Series", "测试图集", "測試圖集"], "description" => "QA photographs",
-           "photos" => (1..9).map { |n| { "src" => "p#{n}.jpg", "caption" => "Caption #{n}", "alt" => "QA image #{n}" } },
+           # 第一个记录重复。另有两张不同的照片使用同一句配文，两张都须保留。
+           "photos" => [1, 1, 2, 3, 4, 5, 6, 7, 8, 9].map { |n|
+             { "src" => "p#{n}.jpg", "caption" => "Caption #{n == 3 ? 2 : n}", "alt" => "QA image #{n}" }
+           },
            "afterword" => "First paragraph.\n\nSecond paragraph.\n<escaped> & punctuation.")
 (1..9).each { |n| cp("#{where}/assets/photos/album/#{n.odd? ? 'one' : 'two'}.jpg", "#{dir}/p#{n}.jpg") }
 dir = push(where, "unpublished", "published" => false)

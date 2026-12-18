@@ -12,6 +12,7 @@ module Jasper
 
   module Pushes
     PUSH_SECTIONS = %w[projects writings photography].freeze
+    PHOTO_METADATA = /Exif\x00\x00|eXIf|EXIF|iTXt|zTXt|tEXt|XMP |xmpmeta|ns\.adobe\.com|Photoshop 3\.0|IPTC/n
 
     def load_pushes
       root = @site.in_source_dir("_pushes")
@@ -87,14 +88,18 @@ module Jasper
         raise "相册需要至少一张照片" unless photos.is_a?(Array) && !photos.empty?
         row["afterword"] = push_text(raw["afterword"], "afterword", optional: true)
         row["photos"] = photos.map.with_index(1) do |photo, i|
+          raise "第 #{i} 张照片需要包含 src 的对象" unless photo.is_a?(Hash)
           caption = push_text(photo["caption"], "照片 #{i} 的配文", optional: true)
           title = push_text(photo["title"], "照片 #{i} 的标题", optional: true)
           alt = photo["alt"] || [caption, title, row["title"]].find { |text| !text.empty? }
-          image = { "src" => push_file(root, slug, photo["src"], :photo), "alt" => push_text(alt, "照片 #{i} 的替代文字"),
+          image = { "src" => push_file(root, slug, photo["src"], :photo, "第 #{i} 张照片的 src"),
+                    "alt" => push_text(alt, "照片 #{i} 的替代文字"),
                     "caption" => caption, "title" => title }
-          image["hd"] = push_file(root, slug, photo["hd"], :photo) if photo["hd"] && photo["hd"] != photo["src"]
+          if photo["hd"] && photo["hd"] != photo["src"]
+            image["hd"] = push_file(root, slug, photo["hd"], :photo, "第 #{i} 张照片的 hd")
+          end
           image
-        end
+        end.uniq # 只合并同册中图片和文字都相同的记录，保留首次出现的顺序。
         row["cover"] = row["photos"].first["src"]
       else
         row["pdf"] = push_file(root, slug, raw["pdf"], :pdf)
@@ -102,11 +107,16 @@ module Jasper
       row
     end
 
-    def push_file(root, slug, name, kind)
+    def push_file(root, slug, name, kind, field = "pdf")
       pattern = kind == :pdf ? /\A[a-zA-Z0-9_-]+\.pdf\z/i : /\A[a-zA-Z0-9_-]+\.(?:jpe?g|webp|png)\z/i
-      raise "附件只填本目录的文件名，请检查扩展名" unless name.is_a?(String) && pattern.match?(name)
+      unless name.is_a?(String) && pattern.match?(name)
+        hint = kind == :pdf ? "请检查 PDF 扩展名" : "请用 JPG、PNG 或 WebP，拍摄日期和地点请写入 caption"
+        raise "#{field} 只填同目录下的文件名。#{hint}"
+      end
       file = PushFile.new(@site, root, slug, name)
-      raise "附件不存在或为链接 #{name}" unless File.file?(file.path) && !File.symlink?(file.path)
+      @push_assets ||= {}
+      return file.url if @push_assets[file.url]
+      raise "#{field} 找不到文件或文件是链接 #{name}" unless File.file?(file.path) && !File.symlink?(file.path)
       if kind == :pdf
         raise "请检查 PDF 文件 #{name}" unless File.binread(file.path, 5) == "%PDF-"
       else
@@ -116,15 +126,12 @@ module Jasper
                 when ".png" then bytes.start_with?("\x89PNG\r\n\x1a\n".b)
                 else bytes.start_with?("\xFF\xD8\xFF".b)
                 end
-        raise "请检查图片格式 #{name}" unless valid
-        raise "请先清理照片元数据 #{name}" if bytes.match?(/Exif\x00\x00|eXIf|EXIF|iTXt|zTXt|tEXt|XMP |xmpmeta|ns\.adobe\.com|Photoshop 3\.0|IPTC/n)
+        raise "#{field} 图片格式有误 #{name}" unless valid
+        raise "#{field} 请先清理照片元数据 #{name}" if bytes.match?(PHOTO_METADATA)
       end
-      @push_assets ||= {}
-      unless @push_assets[file.url]
-        file.data["sitemap"] = false
-        @site.static_files << file
-        @push_assets[file.url] = true
-      end
+      file.data["sitemap"] = false
+      @site.static_files << file
+      @push_assets[file.url] = true
       file.url
     end
 
