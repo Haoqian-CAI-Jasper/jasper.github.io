@@ -82,6 +82,12 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
 .preview-head,.preview-controls{flex-wrap:wrap;gap:8px}
 .preview-controls{display:flex;align-items:center}
 #previewLang{width:auto;font-size:13px;margin:0;padding:5px 7px}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title-row .title-mode{color:var(--accent);cursor:pointer;font-size:13px}
+#titleVariants{margin-top:10px}
+#titleVariants .pair{gap:10px}
+#titleVariants label{font-size:13px}
+#titleVariants input{font-size:14px}
 @media(max-width:520px),(min-width:901px) and (max-width:1030px){.translations{grid-template-columns:1fr}}
 @media(max-width:900px){main{grid-template-columns:1fr;max-width:680px;padding-top:20px}aside{position:static;grid-row:2}.paper{max-height:none;min-height:0}.bar{flex-wrap:wrap;gap:14px}.brand{font-size:26px}}
 @media(max-width:520px){section{padding:20px 15px}.pair{grid-template-columns:1fr}#grid:has(figure:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}.picture{grid-template-columns:60px minmax(0,1fr);gap:8px}.picture img{width:60px;height:60px}.actions button{padding:8px 11px;font-size:13px}.tools button{padding-inline:6px}.line{flex-wrap:wrap}.bar,main{width:92%}}
@@ -113,7 +119,20 @@ figcaption{white-space:pre-line;overflow-wrap:anywhere;color:var(--body);font-si
     <label><input type="radio" name="category" value="others">其他</label>
   </div>
 </fieldset>
-<label>标题<input id="title" required placeholder="给这次投稿起个名字" autocomplete="off"></label>
+<div>
+  <div class="title-row">
+    <label id="titleLabel" for="title">标题</label>
+    <label class="title-mode"><input id="titleMulti" type="checkbox" aria-controls="titleVariants">三语标题</label>
+  </div>
+  <input id="title" required placeholder="给这次投稿起个名字" autocomplete="off">
+  <div id="titleVariants" hidden>
+    <div class="pair">
+      <label>English<input id="titleEn" lang="en" autocomplete="off"></label>
+      <label>繁體中文<input id="titleHant" lang="zh-Hant" autocomplete="off"></label>
+    </div>
+    <p class="hint">留空的版本沿用简体中文标题。可在预览区切换语言检查。取消勾选后，三个版本都使用上方标题。</p>
+  </div>
+</div>
 <div class="place">
   <div class="place-label"><label for="location">公开地点<span class="optional">选填</span></label>
     <button type="button" id="clearLocation" hidden>清空地点</button>
@@ -225,6 +244,34 @@ const previewCopy = {
 };
 // 地点原文和对应的三语字段分开。原文为空时不保留任何旧地点。
 const locales=['en','zh-Hans','zh-Hant'];
+// 网站的三语标题按英文、简体、繁体排列。单语稿继续导出为字符串。
+function readTitle(){
+  const main=text('title');
+  return $('titleMulti').checked?[text('titleEn')||main,main,text('titleHant')||main]:main;
+}
+function titleFor(lang){
+  const value=readTitle();
+  return Array.isArray(value)?value[locales.indexOf(lang)]:value;
+}
+function syncTitle(){
+  const multi=$('titleMulti').checked;
+  $('titleVariants').hidden=!multi;
+  $('titleLabel').textContent=multi?'标题（简体中文）':'标题';
+  $('titleEn').placeholder=$('titleHant').placeholder=text('title')||'留空沿用上方标题';
+}
+function loadTitle(value){
+  const multi=Array.isArray(value);
+  $('titleMulti').checked=multi;
+  $('title').value=multi?value[1]:value;
+  $('titleEn').value=multi?value[0]:'';
+  $('titleHant').value=multi?value[2]:'';
+  syncTitle();
+}
+function hasTitle(){
+  return text('title')||text('titleEn')||text('titleHant');
+}
+$('titleMulti').onchange=()=>{syncTitle();preview()};
+$('title').addEventListener('input',syncTitle);
 const placeInputs=['locationEn','locationHans','locationHant'].map($);
 function loadPlace(source,localized=null){
   const name=source.trim();
@@ -293,7 +340,7 @@ function preview() {
   const lang=$('previewLang').value, copy=previewCopy[lang];
   $('preview').lang=lang;
   $('over').textContent=copy[section]+(section==='writings'?' · '+genres[category.value][locales.indexOf(lang)]:'');
-  $('heading').textContent=text('title')||copy.unnamed+copy[section];
+  $('heading').textContent=titleFor(lang)||copy.unnamed+copy[section];
   $('readerLabel').textContent=copy.read;
   $('open').textContent=copy.open;
   $('blankLabel').textContent=pdf && navigator.pdfViewerEnabled===false ? copy.external : copy.choose;
@@ -356,7 +403,7 @@ $('pdf').onchange=async e=>{
     await checkPDF(file);
     if(revision!==pdfRevision)return;
     setPDF(file);
-    if(!text('title'))$('title').value=file.name.replace(/\.pdf$/i,'');
+    if(!text('title')){$('title').value=file.name.replace(/\.pdf$/i,'');syncTitle()}
     status('');preview();
   }catch(err){
     if(revision===pdfRevision)status(err.message+' 当前没有附加 PDF，请重新选择。',true);
@@ -398,8 +445,8 @@ $('photos').onchange=e=>{
   finally{e.target.value=''}
 };
 $('new').onclick=()=>{
-  if((pictures.length||pdf||text('title')||text('location')||text('description')||text('afterword'))&&!confirm('新建会清空当前表单，请确认要保留的内容已导出。'))return;
-  form.reset();loadPlace('');
+  if((pictures.length||pdf||hasTitle()||text('location')||text('description')||text('afterword'))&&!confirm('新建会清空当前表单，请确认要保留的内容已导出。'))return;
+  form.reset();loadTitle('');loadPlace('');
   $('edited').value=$('uploaded').value=ymd;
   pictures.forEach(pic=>URL.revokeObjectURL(pic.url));
   pictures=[];setPDF(null);slugAuto=true;
@@ -439,14 +486,17 @@ $('folder').onchange=async e=>{
     const find=name=>files.find(f=>f.webkitRelativePath===base+name);
     if(!Object.hasOwn(titles,rec.section)||!rec.published||!rec.title||!rec.uploaded_on||!rec.edited_on)
       throw Error('请选择本工具已导出的投稿文件夹。');
+    const validTitle=t=>typeof t==='string'&&t.trim()&&!/[\r\n]/.test(t);
+    if(!validTitle(rec.title)&&!(Array.isArray(rec.title)&&rec.title.length===3&&rec.title.every(validTitle)))
+      throw Error('请检查 post.json 的 title，填写单行标题或按英文、简体、繁体顺序填写三个非空标题。');
     const [place,translations]=parsePlace(rec.location);
     const gallery=rec.section==='photography';
     const rows=gallery?albumFiles(rec.photos,find):[];
-    if([rec.title,rec.description,rec.afterword,...rows.flatMap(({photo})=>[photo.caption,photo.alt])].some(v=>Array.isArray(v)))
-      throw Error('此稿含地点以外的三语内容。请直接编辑 post.json，以免其他语种被覆盖。');
+    if([rec.description,rec.afterword,...rows.flatMap(({photo})=>[photo.caption,photo.alt])].some(v=>Array.isArray(v)))
+      throw Error('此稿的介绍、后记、照片配文或画面描述含三语内容。请直接编辑 post.json，以免其他语言被覆盖。');
     if(rows.some(({photo})=>photo.title))throw Error('此相册有单张照片的标题，请直接编辑 post.json，以免覆盖标题。');
     if(!gallery)await checkPDF(find(rec.pdf));
-    if((pictures.length||pdf||text('title')||text('location')||text('description')||text('afterword'))&&!confirm('打开投稿将替换当前表单。请先确保新内容已导出。'))return;
+    if((pictures.length||pdf||hasTitle()||text('location')||text('description')||text('afterword'))&&!confirm('打开投稿将替换当前表单。请先确保新内容已导出。'))return;
     const imported=rows.map(({web,hd,photo})=>{
       // 打开已有相册只用网页图预览，避免同时解码整册高清图。
       const reusable=/^photo-[0-9]+[.]jpg$/.test(web.name)&&(!hd||/^photo-[0-9]+-hd[.]jpg$/.test(hd.name));
@@ -459,7 +509,8 @@ $('folder').onchange=async e=>{
     $('location').value=place;
     $('locationTranslations').open=false;
     loadPlace(place,translations);
-    for(const [id,key] of Object.entries({title:'title',description:'description',afterword:'afterword',edited:'edited_on',uploaded:'uploaded_on'}))$(id).value=rec[key]||'';
+    loadTitle(rec.title);
+    for(const [id,key] of Object.entries({description:'description',afterword:'afterword',edited:'edited_on',uploaded:'uploaded_on'}))$(id).value=rec[key]||'';
     $('showdate').value=rec.show_date||'uploaded_on';
     $('featured').checked=!!rec.featured;
     category.value=rec.section==='writings'?essayCategory(rec.category):'prose';
@@ -540,8 +591,8 @@ form.onsubmit=async e=>{
   $('fields').disabled=$('new').disabled=$('import').disabled=$('export').disabled=true;
   try {
     const slug=text('slug'),root='_pushes/'+slug+'/';
-    const rec={published:true,section,title:text('title'),edited_on:text('edited'),uploaded_on:text('uploaded'),show_date:text('showdate'),description:text('description')};
-    if(!rec.title)throw Error('请填写标题。');
+    if(!text('title'))throw Error('请填写标题。');
+    const rec={published:true,section,title:readTitle(),edited_on:text('edited'),uploaded_on:text('uploaded'),show_date:text('showdate'),description:text('description')};
     const names=placeNames();
     if(names.length){
       const source=text('location');
@@ -556,7 +607,7 @@ form.onsubmit=async e=>{
       for(const [i,item] of pictures.entries()){
         status('正在处理第 '+(i+1)+' 张照片，共 '+pictures.length+' 张。');
         const base='photo-'+String(i+1).padStart(3,'0');
-        const photo={src:base+'.jpg',caption:item.caption.trim(),alt:item.alt.trim()||item.caption.trim()||rec.title+' · '+(i+1)};
+        const photo={src:base+'.jpg',caption:item.caption.trim(),alt:item.alt.trim()||item.caption.trim()||text('title')+' · '+(i+1)};
         if(item.saved){
           await readPicture(item.saved.web,i+1,true);
           if(item.saved.hd)await readPicture(item.saved.hd,i+1,true);

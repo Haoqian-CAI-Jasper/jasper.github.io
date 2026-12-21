@@ -1,7 +1,11 @@
 {
   "published": true,
   "section": "photography",
-  "title": "旅途 · 香港",
+  "title":[
+    "Travel · HongKong",
+    "旅途 · 香港",
+    "旅途 · 香港"
+  ],
   "edited_on": "2025-11-30",
   "uploaded_on": "2026-12-18",
   "show_date": "uploaded_on",

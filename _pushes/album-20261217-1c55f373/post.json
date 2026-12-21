@@ -1,15 +1,19 @@
 {
   "published": true,
   "section": "photography",
-  "title": "旅途 · 广州",
+  "title":[
+    "Travel · GuangZhou",
+    "旅途 · 广州",
+    "旅途 · 廣州"
+  ],
   "edited_on": "2025-09-07",
   "uploaded_on": "2026-12-17",
   "show_date": "uploaded_on",
   "description": "",
   "location": [
-    "China·GuangZhou",
-    "中国·广州",
-    "中國·廣州"
+    "China · GuangZhou",
+    "中国 · 广州",
+    "中國 · 廣州"
   ],
   "afterword": "",
   "photos": [
