@@ -1,15 +1,19 @@
 {
   "published": true,
   "section": "photography",
-  "title": "旅居 · 深圳",
+  "title":[
+    "Sojourn · ShenZhen",
+    "旅居 · 深圳",
+    "旅居 · 深圳"
+  ],
   "edited_on": "2025-10-13",
   "uploaded_on": "2026-12-18",
   "show_date": "uploaded_on",
   "description": "",
   "location": [
-    "China·ShenZhen",
-    "中国·深圳",
-    "中國·深圳"
+    "China · ShenZhen",
+    "中国 · 深圳",
+    "中國 · 深圳"
   ],
   "afterword": "",
   "photos": [
