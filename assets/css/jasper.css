@@ -276,7 +276,7 @@ body > .container:has(.personal-quote) {display:grid}
 .personal-index:has(> .personal-quote) {display:flex;flex-direction:column;padding-bottom:0}
 .container:has(.personal-quote) + .colophon {margin-top:0}
 .personal-quote {border-top:1px solid var(--line);position:relative;display:flex;justify-content:center;
-  align-items:center;flex:auto;margin-top:clamp(12px,2vw,30px);padding:clamp(22px,3vw,36px) 94px}
+  align-items:center;flex:auto;margin-top:clamp(12px,2vw,30px);padding:clamp(12px,2vw,24px) 94px}
 .personal-quote blockquote {max-width:35em;min-width:0;white-space:pre-line;overflow-wrap:anywhere;text-align:center;
   display:grid;align-items:center;min-height:3.7em;text-wrap:balance;color:var(--ink);font:400 var(--quote-size)/1.85 var(--serif)}
 .quote-controls {position:absolute;right:0;display:flex;align-items:center}
