@@ -271,9 +271,12 @@ figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
   .essay-year summary {min-height:64px;gap:12px}
 }
 
-/* 个人页的摘句。为长短句预留空间，换句时按钮和页脚保持稳定。 */
+/* 让摘句平分上方分隔线与页脚之间的余量，短页面仍保持页脚靠底。 */
+body > .container:has(.personal-quote) {display:grid}
+.personal-index:has(> .personal-quote) {display:flex;flex-direction:column;padding-bottom:0}
+.container:has(.personal-quote) + .colophon {margin-top:0}
 .personal-quote {border-top:1px solid var(--line);position:relative;display:flex;justify-content:center;
-  align-items:center;margin-top:clamp(12px,2vw,30px);padding:clamp(22px,3vw,36px) 94px 0}
+  align-items:center;flex:auto;margin-top:clamp(12px,2vw,30px);padding:clamp(22px,3vw,36px) 94px}
 .personal-quote blockquote {max-width:35em;min-width:0;white-space:pre-line;overflow-wrap:anywhere;text-align:center;
   display:grid;align-items:center;min-height:3.7em;text-wrap:balance;color:var(--ink);font:400 var(--quote-size)/1.85 var(--serif)}
 .quote-controls {position:absolute;right:0;display:flex;align-items:center}
@@ -285,9 +288,12 @@ figcaption strong {color:var(--ink);font-weight:550;font-size:1rem}
   .personal-quote blockquote {font-size:var(--quote-size-mobile)}
 }
 @media(max-width:680px) {
-  .personal-quote {padding:22px 0 0;flex-direction:column;gap:5px}
-  .quote-controls {position:static}
-  .personal-quote blockquote {min-height:5.55em}
+  .personal-quote {padding:22px 0;flex-direction:column;gap:5px}
+  /* 按钮放在下方留白内，上下两行等高，换句时文字仍居中。 */
+  .personal-quote:has(.quote-controls:not([hidden])) {display:grid;grid-template-rows:1fr auto 1fr;
+    justify-items:center;padding:6px 0}
+  .quote-controls {position:static;grid-row:3;align-self:start}
+  .personal-quote blockquote {grid-row:2;min-height:5.55em}
 }
 
 /* PDF 推送列表 */
